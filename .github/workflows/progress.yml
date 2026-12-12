@@ -1,8 +1,13 @@
 name: Progress
 
 on:
+  # Only finishing or reopening a task moves the bar. Other edits (new issues,
+  # labels, milestones) are picked up by the half-hourly run, so the history
+  # gets one progress commit per real change instead of one per issue edit.
   issues:
-    types: [opened, closed, reopened, edited, deleted, labeled, unlabeled, milestoned, demilestoned]
+    types: [closed, reopened]
+  schedule:
+    - cron: "*/30 * * * *"
   workflow_dispatch:
 
 permissions:
