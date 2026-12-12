@@ -12,14 +12,14 @@
 ## Progress
 
 <!-- PROGRESS:START -->
-![progress](https://img.shields.io/badge/progress-3%25-red)
+![progress](https://img.shields.io/badge/progress-5%25-red)
 
-**Overall:** `█░░░░░░░░░░░░░░░░░░░` **3%** — 1 of 37 tasks done
+**Overall:** `█░░░░░░░░░░░░░░░░░░░` **5%** — 2 of 37 tasks done
 
 | Milestone | Progress | Done |
 |---|---|---|
 | [H0 · Kickoff & freeze problem](https://github.com/sashreek-satapathy/ionosphere-blindspot/milestone/1) | `░░░░░░░░░░░░` 0% | 0/3 |
-| [H1 · Feasibility gate](https://github.com/sashreek-satapathy/ionosphere-blindspot/milestone/2) | `████░░░░░░░░` 33% | 1/3 |
+| [H1 · Feasibility gate](https://github.com/sashreek-satapathy/ionosphere-blindspot/milestone/2) | `████████░░░░` 67% | 2/3 |
 | [H10 · Placement optimizer](https://github.com/sashreek-satapathy/ionosphere-blindspot/milestone/7) | `░░░░░░░░░░░░` 0% | 0/3 |
 | [H12 · Baselines & evaluation](https://github.com/sashreek-satapathy/ionosphere-blindspot/milestone/8) | `░░░░░░░░░░░░` 0% | 0/3 |
 | [H14 · Scientific audit](https://github.com/sashreek-satapathy/ionosphere-blindspot/milestone/9) | `░░░░░░░░░░░░` 0% | 0/2 |
@@ -35,13 +35,13 @@
 | Owner | Progress | Done | Open tasks |
 |---|---|---|---|
 | Sashreek | `█░░░░░░░░░░░` 8% | 1/12 | [view](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues?q=is%3Aopen+label%3Aowner%3Asashreek) |
-| Logan | `░░░░░░░░░░░░` 0% | 0/12 | [view](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues?q=is%3Aopen+label%3Aowner%3Alogan) |
+| Logan | `█░░░░░░░░░░░` 8% | 1/12 | [view](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues?q=is%3Aopen+label%3Aowner%3Alogan) |
 | Prithwijit | `░░░░░░░░░░░░` 0% | 0/15 | [view](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues?q=is%3Aopen+label%3Aowner%3Aprithwijit) |
 | Rudra | `░░░░░░░░░░░░` 0% | 0/14 | [view](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues?q=is%3Aopen+label%3Aowner%3Arudra) |
 
 | Epic | Status |
 |---|---|
-| 🔄 [#1 EPIC · Science & data decision](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues/1) | 1/3 |
+| 🔄 [#1 EPIC · Science & data decision](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues/1) | 2/3 |
 | ⬜ [#2 EPIC · Model & uncertainty](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues/2) | 0/4 |
 | ⬜ [#3 EPIC · Optimizer & benchmark](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues/3) | 0/4 |
 | ⬜ [#4 EPIC · Platform & integration](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues/4) | 0/8 |
