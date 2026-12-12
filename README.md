@@ -10,7 +10,23 @@
 ## Progress
 
 <!-- PROGRESS:START -->
-_Filled automatically from issues._
+![progress](https://img.shields.io/badge/progress-0%25-red)
+
+**Overall:** `░░░░░░░░░░░░░░░░░░░░` **0%** — 0 of 0 tasks done
+
+| Milestone | Progress | Done |
+|---|---|---|
+
+| Owner | Progress | Done | Open tasks |
+|---|---|---|---|
+| Sashreek | `░░░░░░░░░░░░` 0% | 0/0 | [view](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues?q=is%3Aopen+label%3Aowner%3Asashreek) |
+| Logan | `░░░░░░░░░░░░` 0% | 0/0 | [view](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues?q=is%3Aopen+label%3Aowner%3Alogan) |
+| Prithwijit | `░░░░░░░░░░░░` 0% | 0/0 | [view](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues?q=is%3Aopen+label%3Aowner%3Aprithwijit) |
+| Rudra | `░░░░░░░░░░░░` 0% | 0/0 | [view](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues?q=is%3Aopen+label%3Aowner%3Arudra) |
+
+| Epic | Status |
+|---|---|
+| ⬜ [#1 EPIC · Science & data decision](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues/1) | 0/0 |
 <!-- PROGRESS:END -->
 
 ## 1. Why does this matter?
