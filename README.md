@@ -12,9 +12,9 @@
 ## Progress
 
 <!-- PROGRESS:START -->
-![progress](https://img.shields.io/badge/progress-19%25-red)
+![progress](https://img.shields.io/badge/progress-22%25-red)
 
-**Overall:** `████░░░░░░░░░░░░░░░░` **19%** — 7 of 37 tasks done
+**Overall:** `████░░░░░░░░░░░░░░░░` **22%** — 8 of 37 tasks done
 
 | Milestone | Progress | Done |
 |---|---|---|
@@ -29,12 +29,12 @@
 | [H20 · Demo & Q&A](https://github.com/sashreek-satapathy/ionosphere-blindspot/milestone/12) | `░░░░░░░░░░░░` 0% | 0/2 |
 | [H22 · Freeze & submit](https://github.com/sashreek-satapathy/ionosphere-blindspot/milestone/13) | `░░░░░░░░░░░░` 0% | 0/2 |
 | [H4 · Reconstruction](https://github.com/sashreek-satapathy/ionosphere-blindspot/milestone/4) | `░░░░░░░░░░░░` 0% | 0/4 |
-| [H6 · Uncertainty & blind spots](https://github.com/sashreek-satapathy/ionosphere-blindspot/milestone/5) | `░░░░░░░░░░░░` 0% | 0/3 |
+| [H6 · Uncertainty & blind spots](https://github.com/sashreek-satapathy/ionosphere-blindspot/milestone/5) | `████░░░░░░░░` 33% | 1/3 |
 | [H8 · Masking experiment](https://github.com/sashreek-satapathy/ionosphere-blindspot/milestone/6) | `░░░░░░░░░░░░` 0% | 0/3 |
 
 | Owner | Progress | Done | Open tasks |
 |---|---|---|---|
-| Sashreek | `███░░░░░░░░░` 25% | 3/12 | [view](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues?q=is%3Aopen+label%3Aowner%3Asashreek) |
+| Sashreek | `████░░░░░░░░` 33% | 4/12 | [view](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues?q=is%3Aopen+label%3Aowner%3Asashreek) |
 | Logan | `███░░░░░░░░░` 25% | 3/12 | [view](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues?q=is%3Aopen+label%3Aowner%3Alogan) |
 | Prithwijit | `█░░░░░░░░░░░` 7% | 1/15 | [view](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues?q=is%3Aopen+label%3Aowner%3Aprithwijit) |
 | Rudra | `███░░░░░░░░░` 21% | 3/14 | [view](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues?q=is%3Aopen+label%3Aowner%3Arudra) |
@@ -46,7 +46,7 @@
 | ⬜ [#3 EPIC · Optimizer & benchmark](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues/3) | 0/4 |
 | ⬜ [#4 EPIC · Platform & integration](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues/4) | 0/8 |
 | 🔄 [#5 EPIC · Streamlit app](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues/5) | 2/8 |
-| 🔄 [#6 EPIC · Validation & claims](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues/6) | 1/5 |
+| 🔄 [#6 EPIC · Validation & claims](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues/6) | 2/5 |
 | ⬜ [#7 EPIC · Demo & submission](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues/7) | 0/5 |
 <!-- PROGRESS:END -->
 
