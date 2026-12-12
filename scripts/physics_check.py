@@ -24,7 +24,8 @@ import matplotlib.pyplot as plt  # noqa: E402
 
 TEC_FILE = Path("data/raw/gps240511g.003.hdf5")
 OUT = Path("docs/figures/physics-check-11may2024.png")
-DATE = dt.datetime(2024, 5, 11)
+DATE = dt.datetime(2024, 5, 11)  # naive, as ppigrf expects
+DAY0_UNIX = dt.datetime(2024, 5, 11, tzinfo=dt.timezone.utc).timestamp()  # 00:00 UTC; same on any machine
 SHELL_KM = 350  # thin-shell height of the Madrigal product
 BOXES = {"Brazil": ((-35, 12), (-75, -30)), "India": ((0, 35), (65, 100))}
 QUIET_CREST_DIPLAT = 15.0  # typical quiet-time EIA crest distance from the dip equator
@@ -111,7 +112,7 @@ def main():
               f"({100 * spikes.sum() / ok.sum():.2f}%)")
 
         # local-time behaviour
-        lt = ((ts[None, :] - DATE.timestamp() - 0) / 3600 + blon[:, None] / 15) % 24  # (lon, time)
+        lt = ((ts[None, :] - DAY0_UNIX) / 3600 + blon[:, None] / 15) % 24  # (lon, time)
         lt_all = np.broadcast_to(lt[None, :, :], v.shape)
         lt_bins = np.arange(24)
         lt_med = np.array([np.nanmedian(v[(lt_all >= h) & (lt_all < h + 1)]) if ((lt_all >= h) & (lt_all < h + 1) & fin).any()
