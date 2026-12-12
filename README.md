@@ -72,8 +72,9 @@
 ## Quick start
 
 ```bash
-python -m venv .venv && source .venv/bin/activate
+python3.11 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
+python scripts/data_check.py                              # checks the raw data, draws the data-check figure
 python run_experiment.py --config configs/default.yaml   # reproduces the benchmark
 streamlit run app.py                                    # opens the app
 ```
