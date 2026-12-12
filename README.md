@@ -27,6 +27,7 @@
 | Epic | Status |
 |---|---|
 | ⬜ [#1 EPIC · Science & data decision](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues/1) | 0/0 |
+| ⬜ [#2 EPIC · Model & uncertainty](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues/2) | 0/0 |
 <!-- PROGRESS:END -->
 
 ## 1. Why does this matter?
