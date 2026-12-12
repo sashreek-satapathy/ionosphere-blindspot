@@ -43,7 +43,7 @@
 | ⬜ [#2 EPIC · Model & uncertainty](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues/2) | 0/4 |
 | ⬜ [#3 EPIC · Optimizer & benchmark](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues/3) | 0/4 |
 | ⬜ [#4 EPIC · Platform & integration](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues/4) | 0/8 |
-| ⬜ [#5 EPIC · Streamlit app](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues/5) | 0/0 |
+| ⬜ [#5 EPIC · Streamlit app](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues/5) | 0/8 |
 | ⬜ [#6 EPIC · Validation & claims](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues/6) | 0/0 |
 | ⬜ [#7 EPIC · Demo & submission](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues/7) | 0/0 |
 <!-- PROGRESS:END -->
