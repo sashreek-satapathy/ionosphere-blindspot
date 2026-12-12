@@ -128,11 +128,34 @@ What we can and cannot say from this:
 - Over Brazil, irregularities were widespread through the storm night and lasted until about 06 local time. ROTI is only measured where receivers are, so the irregularity map is itself limited by coverage.
 - We have not compared with a quiet May night, so we do not claim how much of this the storm caused. Published studies disagree on whether the storm strengthened plasma bubbles (see references).
 
+### Uncertainty check (hour 6)
+
+`python scripts/uncertainty_check.py` (about 40 s) fits a Gaussian process (anisotropic Matérn 3/2 plus white noise, length scales bounded at 200–2000 km, trained on each box plus a 5° margin) to single snapshots. It then tests the predicted uncertainty by hiding 20% of the 4° × 4° blocks of real data (5 seeds) and checking how many hidden values fall inside the predicted band.
+
+| | Brazil 00:00 UTC (storm night) | Brazil 17:00 UTC (storm day) | India 15:30 UTC |
+|---|---|---|---|
+| Observed cells in the box (after QA) | 1216 | 1505 | 173 |
+| Correlation length, latitude / longitude | 777 / 1057 km | 1020 / 1413 km | 1165 / 1705 km |
+| Noise floor (white-noise term) | 4.9 TECU | 2.4 TECU | 3.4 TECU |
+| Hidden cells within 1σ / 2σ (ideal 68 / 95%) | 83 / 96% | 73 / 94% | 66 / 93% |
+| Weakest band, within 1σ / 2σ | north of +10° dip lat: 63 / 83% | −10° to +10° dip lat: 63 / 90% | −10° to +10° dip lat: 39 / 84% |
+| Holdout MAE / RMSE | 4.10 / 5.91 TECU | 2.13 / 2.82 TECU | 3.09 / 4.09 TECU |
+
+![Uncertainty check](docs/figures/uncertainty-check-11may2024.png)
+
+What we can and cannot say from this:
+- Overall the uncertainty is honest at 2σ (93–96% of hidden values inside), and slightly cautious at 1σ.
+- It is not equally honest everywhere. Near the equatorial anomaly the model is overconfident: errors there are larger than it predicts. The model assumes VTEC is equally smooth everywhere, but storm-time gradients are steepest around the crests and the magnetic equator.
+- Most of the uncertainty is geometry: where the reducible part is high is mostly where data are far away (rank correlation 0.76 over Brazil at night, 0.80 over India).
+- The noise floor doubles on the storm night (4.9 vs 2.4 TECU), far above the reported measurement error (median dtec 0.92 TECU). It is structure smaller than a 1° cell, the same night when 36% of Brazil's ROTI points showed irregularities (2–5% in daytime). A new receiver cannot remove this part at our resolution.
+- The highest blind-spot scores are open ocean at the box corners. No receiver in the site list sits on Brazil's Atlantic islands (nearest to Fernando de Noronha: 380 km), so the candidate-site rule decides whether islands count (#30).
+- India's map looks calm because it has so little data (the model learns very long correlation lengths from 173 cells), not because its ionosphere was calm. Its uncertainty is a lower bound.
+
 ## Method
 
 - Reconstruction:
 - Uncertainty:
-- Blind-spot score:
+- Blind-spot score: mean of three parts, equal weights: reducible predictive std (the part above the noise floor) and distance to the nearest receiver, each scaled to 0–1 inside the box, plus the share of the day the cell has no data. Equal weights because no part has a physical reason to dominate; see `scripts/uncertainty_check.py`.
 - Placement policy:
 - Baselines:
 - Evaluation protocol (splits, seeds, removal levels):
@@ -148,6 +171,8 @@ _Only numbers produced by `run_experiment.py`. Run id and config are listed for 
 
 - Not S4 / σφ; TEC-related observability only (ROTI as a proxy if used).
 - Region- and event-specific; not a global or real-time product.
+- The Gaussian process assumes VTEC is equally smooth everywhere; near the equatorial anomaly its uncertainty is too small (uncertainty check above).
+- Structure smaller than a 1° cell (4.9 TECU on the storm night) cannot be reconstructed or removed by any receiver placement at this resolution.
 
 ## Team
 
