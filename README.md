@@ -12,7 +12,7 @@
 <!-- PROGRESS:START -->
 ![progress](https://img.shields.io/badge/progress-0%25-red)
 
-**Overall:** `░░░░░░░░░░░░░░░░░░░░` **0%** — 0 of 32 tasks done
+**Overall:** `░░░░░░░░░░░░░░░░░░░░` **0%** — 0 of 36 tasks done
 
 | Milestone | Progress | Done |
 |---|---|---|
@@ -22,18 +22,20 @@
 | [H12 · Baselines & evaluation](https://github.com/sashreek-satapathy/ionosphere-blindspot/milestone/8) | `░░░░░░░░░░░░` 0% | 0/3 |
 | [H14 · Scientific audit](https://github.com/sashreek-satapathy/ionosphere-blindspot/milestone/9) | `░░░░░░░░░░░░` 0% | 0/2 |
 | [H16 · Polish core flow](https://github.com/sashreek-satapathy/ionosphere-blindspot/milestone/10) | `░░░░░░░░░░░░` 0% | 0/3 |
-| [H18 · README & reproducibility](https://github.com/sashreek-satapathy/ionosphere-blindspot/milestone/11) | `░░░░░░░░░░░░` 0% | 0/1 |
+| [H18 · README & reproducibility](https://github.com/sashreek-satapathy/ionosphere-blindspot/milestone/11) | `░░░░░░░░░░░░` 0% | 0/2 |
 | [H2 · Data pipeline & first map](https://github.com/sashreek-satapathy/ionosphere-blindspot/milestone/3) | `░░░░░░░░░░░░` 0% | 0/4 |
+| [H20 · Demo & Q&A](https://github.com/sashreek-satapathy/ionosphere-blindspot/milestone/12) | `░░░░░░░░░░░░` 0% | 0/2 |
+| [H22 · Freeze & submit](https://github.com/sashreek-satapathy/ionosphere-blindspot/milestone/13) | `░░░░░░░░░░░░` 0% | 0/1 |
 | [H4 · Reconstruction](https://github.com/sashreek-satapathy/ionosphere-blindspot/milestone/4) | `░░░░░░░░░░░░` 0% | 0/4 |
 | [H6 · Uncertainty & blind spots](https://github.com/sashreek-satapathy/ionosphere-blindspot/milestone/5) | `░░░░░░░░░░░░` 0% | 0/3 |
 | [H8 · Masking experiment](https://github.com/sashreek-satapathy/ionosphere-blindspot/milestone/6) | `░░░░░░░░░░░░` 0% | 0/3 |
 
 | Owner | Progress | Done | Open tasks |
 |---|---|---|---|
-| Sashreek | `░░░░░░░░░░░░` 0% | 0/10 | [view](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues?q=is%3Aopen+label%3Aowner%3Asashreek) |
-| Logan | `░░░░░░░░░░░░` 0% | 0/10 | [view](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues?q=is%3Aopen+label%3Aowner%3Alogan) |
-| Prithwijit | `░░░░░░░░░░░░` 0% | 0/10 | [view](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues?q=is%3Aopen+label%3Aowner%3Aprithwijit) |
-| Rudra | `░░░░░░░░░░░░` 0% | 0/11 | [view](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues?q=is%3Aopen+label%3Aowner%3Arudra) |
+| Sashreek | `░░░░░░░░░░░░` 0% | 0/12 | [view](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues?q=is%3Aopen+label%3Aowner%3Asashreek) |
+| Logan | `░░░░░░░░░░░░` 0% | 0/12 | [view](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues?q=is%3Aopen+label%3Aowner%3Alogan) |
+| Prithwijit | `░░░░░░░░░░░░` 0% | 0/14 | [view](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues?q=is%3Aopen+label%3Aowner%3Aprithwijit) |
+| Rudra | `░░░░░░░░░░░░` 0% | 0/14 | [view](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues?q=is%3Aopen+label%3Aowner%3Arudra) |
 
 | Epic | Status |
 |---|---|
