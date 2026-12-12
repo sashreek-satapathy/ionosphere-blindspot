@@ -90,7 +90,9 @@ All data is real, public and from one day: **11 May 2024**, during the 10–11 M
 
 Regions: **Brazil** (lat −35° to +12°, lon −75° to −30°) is the test bench, because it has enough receivers to hold data out and check predictions. **India** (lat 0° to 35°, lon 65° to 100°) is the application, where public coverage is thinnest.
 
-**Get the data:** Madrigal → World-wide GNSS Receiver Network → 2024 → May → 11 → *World-wide TEC from GPS/GLONASS: 2024-05-11*. Save the three files in `data/raw/` and check them with `shasum -a 256 data/raw/*`:
+**Get the data:** Madrigal → World-wide GNSS Receiver Network → 2024 → May → 11 → *World-wide TEC from GPS/GLONASS: 2024-05-11*. Or download all three from the team mirror: **[Google Drive folder with the raw files](https://drive.google.com/drive/folders/1g-Ub9JXVrjwF3DM3cIOUgIESdY-LfFmK?usp=sharing)**. Madrigal is the original source; the mirror only saves time.
+
+Save the three files in `data/raw/` and check them with `shasum -a 256 data/raw/*`. The checksums must match:
 
 | File | SHA-256 |
 |---|---|
@@ -156,6 +158,14 @@ We are all tech leads: everyone codes and reviews. Science is led by Sashreek an
 | Logan | Statistics: GPR model, uncertainty, greedy placement |
 | Prithwijit | Data loader, benchmark runner, integration, clean-clone test |
 | Rudra Jadhav | Streamlit app, maps, placement view, demo visuals |
+
+## How we work (commit history)
+
+- Everyone commits **from their own GitHub account**, so the history shows who built what.
+- One task per commit or pull request, with a message that says what changed and the issue it closes, e.g. `GPR reconstruction with predictive std (closes #18)`.
+- No raw data, secrets or generated results in git. `data/raw/` and `results/` are ignored.
+- History is never rewritten (no force-push): the rules ask us to keep the full history.
+- `github-actions[bot]` commits titled `chore: update progress` only refresh the progress table above.
 
 ## References
 
