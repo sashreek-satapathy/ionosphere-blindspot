@@ -1,11 +1,13 @@
 # IONOSPHERE BLINDSPOT
 
-> Blind Spot Hackathon 2026 · Kickoff phrase: **"(paste phrase here)"**
+> Blind Spot Hackathon 2026 · Kickoff phrase: **"After the headlines."**
 > Research prototype — not for navigation, aviation or safety use.
 
-**Problem (one sentence):** _(frozen in hour 0)_
+**Event studied: the 10–11 May 2024 geomagnetic superstorm ("Gannon" storm). Main data day: 11 May 2024.** Not December 2024.
 
-**How it connects to the kickoff phrase:** _(one paragraph)_
+**Problem (one sentence):** The low-latitude ionosphere, where GNSS is disrupted most during storms like May 2024, is the least-observed on Earth, and nobody publishes an open, tested way to decide where new receivers would close those blind spots.
+
+**How it connects to the kickoff phrase:** The May 2024 superstorm made headlines when GPS guidance failed on farms mid-planting, then the news moved on with no fix in place. We find the ionospheric blind spots that storm exposed, in real data over Brazil (test bench) and India (application), and show where new receivers would close them.
 
 ## Progress
 
@@ -80,19 +82,12 @@ streamlit run app.py                                    # opens the app
 
 | Dataset | Source / URL | Observable | Region | Time window | Real or synthetic |
 |---|---|---|---|---|---|
-| Madrigal GNSS TEC, binned 1° × 1° × 5 min (`gps241227g.002.hdf5`) | CEDAR Madrigal, MIT Haystack | VTEC (TECU) | Brazil, lat −35° to +12°, lon −75° to −30° | 27 Dec 2024, 17:00 and 23:55 UTC | Real |
-| Madrigal receiver site list (`site_20241227.001.h5`) | CEDAR Madrigal, MIT Haystack | Receiver locations | Same box | 27 Dec 2024 | Real |
-| Madrigal ROTI (`roti_362_2024.h5`) | CEDAR Madrigal, MIT Haystack | ROTI (TECU/s, shown as TECU/min) | Same box | 27 Dec 2024 | Real |
+| Madrigal GNSS TEC, binned 1° × 1° × 5 min (`gps240511g.00?.hdf5`) | CEDAR Madrigal, MIT Haystack | VTEC (TECU) | Brazil (lat −35° to +12°, lon −75° to −30°) and India (lat 0° to 35°, lon 65° to 100°) | 11 May 2024 (storm day) | Real |
+| Madrigal receiver site list (`site_20240511.001.h5`) | CEDAR Madrigal, MIT Haystack | Receiver locations | Same boxes | 11 May 2024 | Real |
 
-Data citation: Anthea Coster, MIT/Haystack Observatory. (2024) Data from the CEDAR Madrigal database. Available from https://w3id.org/cedar?experiment_list=experiments4/2024/gps/27dec24&file_list=gps241227g.002.hdf5
+Data citation: Anthea Coster, MIT/Haystack Observatory. (2024) Data from the CEDAR Madrigal database, World-wide GNSS Receiver Network, experiment of 11 May 2024. Exact file link and SHA-256 checksums are added here once downloaded.
 
-The raw files (`gps241227g.002.hdf5`, `site_20241227.001.h5`, `roti_362_2024.h5`) were downloaded from Madrigal on 12 Dec 2026, before kickoff. They are public data, not code, and are not stored in this repository. Put them in `data/raw/` and check them with `shasum -a 256 data/raw/*`:
-
-| File | SHA-256 |
-|---|---|
-| `gps241227g.002.hdf5` | `7c2861bbd29517f1c0362b531fd57ff5588fa932043af5450d2a5cec76059b0b` |
-| `site_20241227.001.h5` | `7d400e981a474f16be54283804e35b241097fd9dfd4442b14517da7b5e778b27` |
-| `roti_362_2024.h5` | `8e209f5ab343faa7be42cabd58c35f44294309bedb660fcbab361f3b6ba5d03a` |
+Raw files are public data, not code, and are not stored in this repository. Download them from Madrigal (World-wide GNSS Receiver Network → 2024 → May → 11) into `data/raw/`.
 
 ## Method
 
