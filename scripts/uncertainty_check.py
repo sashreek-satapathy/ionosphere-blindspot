@@ -38,7 +38,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 import evaluation  # noqa: E402
 import mapviz  # noqa: E402
 from physics_check import DTEC_LARGE, SPIKE_NEIGHBOUR, dip_latitude  # noqa: E402
-from placement import haversine_km  # noqa: E402
+from placement import candidate_cells, haversine_km  # noqa: E402
 
 TEC_FILE = ROOT / "data/raw/gps240511g.003.hdf5"
 SITE_FILE = ROOT / "data/raw/site_20240511.002.h5"
@@ -145,14 +145,24 @@ def run_case(name, region, step, tec, dtec, lat, lon, sites):
     red = reducible.reshape(LAT.shape)
     blind = (norm01(red) + norm01(rx_km) + missing_day) / 3
 
-    # strongest blind spots, at least 6 degrees apart
-    top, order = [], np.argsort(blind.ravel())[::-1]
-    for k in order:
-        i, j = np.unravel_index(k, blind.shape)
-        if all(np.hypot(LAT[i, j] - LAT[q], LON[i, j] - LON[q]) >= 6 for q in top):
-            top.append((i, j))
-        if len(top) == 5:
-            break
+    # strongest blind spots, at least 6 degrees apart: anywhere, and where a receiver can go (#30: land + islands)
+    cand = candidate_cells(region)
+    cand_mask = np.isin(LAT * 1000 + LON, cand.lat.to_numpy() * 1000 + cand.lon.to_numpy())
+
+    def strongest(allowed, n=5):
+        top = []
+        for k in np.argsort(np.where(allowed, blind, -np.inf).ravel())[::-1]:
+            i, j = np.unravel_index(k, blind.shape)
+            if not allowed[i, j]:
+                break
+            if all(np.hypot(LAT[i, j] - LAT[q], LON[i, j] - LON[q]) >= 6 for q in top):
+                top.append((i, j))
+            if len(top) == n:
+                break
+        return top
+
+    top_any, top = strongest(np.ones_like(blind, bool)), strongest(cand_mask)
+    place = {(int(a_), int(b_)): (isl or ctry) for a_, b_, isl, ctry in zip(cand.lat, cand.lon, cand.island, cand.country)}
 
     r = dict(name=name, region=region, blat=blat, blon=blon, LAT=LAT, LON=LON, v=v, mean=mean.reshape(LAT.shape),
              red=red, blind=blind, top=top, sites=in_reach, scores=scores, noise_sd=noise_sd, ls=(ls_lat, ls_lon),
@@ -171,9 +181,12 @@ def run_case(name, region, step, tec, dtec, lat, lon, sites):
     for k, s in scores.items():
         print(f"  holdout {k:>24}: n {s['n']:4d}  MAE {s['mae']:.2f}  RMSE {s['rmse']:.2f}  "
               f"within 1 sigma {100 * s['cov_1sigma']:.0f}%  within 2 sigma {100 * s['cov_2sigma']:.0f}%")
-    print("  top blind spots (lat, lon, score, reducible std, km to receiver, % of day without data):")
-    for i, j in top:
-        print(f"    {LAT[i, j]:+5.0f} {LON[i, j]:+5.0f}  {blind[i, j]:.2f}  {red[i, j]:5.1f}  {rx_km[i, j]:5.0f}  {100 * missing_day[i, j]:3.0f}%")
+    for label, cells in (("anywhere", top_any), ("on land or an island (candidate cells)", top)):
+        print(f"  top blind spots {label} (lat, lon, score, reducible std, km to receiver, % of day without data):")
+        for i, j in cells:
+            where = place.get((int(LAT[i, j]), int(LON[i, j])), "open ocean")
+            print(f"    {LAT[i, j]:+5.0f} {LON[i, j]:+5.0f}  {blind[i, j]:.2f}  {red[i, j]:5.1f}  {rx_km[i, j]:5.0f}  "
+                  f"{100 * missing_day[i, j]:3.0f}%  {where}")
     r["rho"] = rho
     return r
 
@@ -225,7 +238,8 @@ def main():
     axes[0, 1].set_title(f"Brazil 00:00 UTC: uncertainty a new receiver can remove\n"
                          f"(on top of a {night['noise_sd']:.1f} TECU noise floor; dots: receivers)", fontsize=10)
     draw_map(axes[0, 2], night, night["blind"], "Purples", 1, "Blind-spot score (0–1)", fig, show_top=True)
-    axes[0, 2].set_title("Brazil 00:00 UTC: blind-spot score\n(std + distance to receiver + time without data; ★ top 5)", fontsize=10)
+    axes[0, 2].set_title("Brazil 00:00 UTC: blind-spot score\n(std + distance to receiver + time without data;"
+                         " ★ top 5 on land or islands)", fontsize=10)
     draw_map(axes[1, 0], india, india["red"], "Oranges", 20, "Reducible std (TECU)", fig, show_sites=True)
     axes[1, 0].set_title(f"India 15:30 UTC: uncertainty a new receiver can remove\n"
                          f"({india['n_obs']} observed cells; floor {india['noise_sd']:.1f} TECU; same scale as Brazil)", fontsize=10)

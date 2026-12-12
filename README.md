@@ -107,6 +107,8 @@ Save the three files in `data/raw/` and check them with `shasum -a 256 data/raw/
 - Anthea Coster, MIT/Haystack Observatory. (2024) Data from the CEDAR Madrigal database. Available from https://w3id.org/cedar?experiment_list=experiments4/2024/gps/11may24&file_list=site_20240511.002.h5
 - Anthea Coster, MIT/Haystack Observatory. (2024) Data from the CEDAR Madrigal database. Available from https://w3id.org/cedar?experiment_list=experiments4/2024/gps/11may24&file_list=roti_132_2024.h5
 
+**Land and islands for candidate sites:** `data/candidate_cells.csv` (committed) marks which 1° cells can host a new receiver. Land comes from Natural Earth 1:110m Admin 0 countries (public domain, https://www.naturalearthdata.com/), read from the copy bundled with the `pyogrio` package. Islands too small for that scale (Fernando de Noronha, Lakshadweep, Andaman and Nicobar, Maldives and others) are listed by hand in `scripts/make_candidate_cells.py`, which rebuilds the file (`pip install geopandas pyogrio` first; only that script needs them).
+
 ### Data check (hour 1)
 
 `python scripts/data_check.py` reproduces these numbers and the figure below.
@@ -148,7 +150,20 @@ What we can and cannot say from this:
 - It is not equally honest everywhere. Near the equatorial anomaly the model is overconfident: errors there are larger than it predicts. The model assumes VTEC is equally smooth everywhere, but storm-time gradients are steepest around the crests and the magnetic equator.
 - Most of the uncertainty is geometry: where the reducible part is high is mostly where data are far away (rank correlation 0.76 over Brazil at night, 0.80 over India).
 - The noise floor doubles on the storm night (4.9 vs 2.4 TECU), far above the reported measurement error (median dtec 0.92 TECU). It is structure smaller than a 1° cell, the same night when 36% of Brazil's ROTI points showed irregularities (2–5% in daytime). A new receiver cannot remove this part at our resolution.
-- The highest blind-spot scores are open ocean at the box corners. No receiver in the site list sits on Brazil's Atlantic islands (nearest to Fernando de Noronha: 380 km), so the candidate-site rule decides whether islands count (#30).
+- The highest blind-spot scores are open ocean at the box corners, where no receiver can go. Restricted to land and islands (the candidate rule below), the top five over Brazil are the Andes edge of Peru (twice), Colombia, Venezuela and Fernando de Noronha; over India they are Sindh (Pakistan), Gujarat, Car Nicobar, central India and Rajasthan. No receiver in the site list sits on Brazil's Atlantic islands (nearest to Fernando de Noronha: 380 km).
+
+### Site check (hour 10)
+
+`python scripts/site_check.py` picks 10 new sites per region with the geometry-only baselines and checks where they fall.
+
+- **Candidate rule (#30): land plus islands.** A cell qualifies if any part of it is land, or it holds a listed island; open ocean never does. That gives 1366 of 2208 cells over Brazil and 726 of 1296 over India.
+- **The rule matters.** Under the old rule (any cell), farthest-point put all 10 Brazilian picks and 6 of 10 Indian picks in open ocean. Under the new rule all 10 are on land or an island in both regions.
+- **Brazil, farthest-point:** NW South America (Colombia, Venezuela, Guyana), the Andes edge (Peru, Bolivia) and two gaps in the Brazilian Amazon, 439–690 km from the nearest receiver. Five of the ten lie north of +9° dip latitude, under the northern crest, which is where the uncertainty check found the model overconfident.
+- **India, farthest-point:** four in India (Gujarat, central India, Maharashtra coast, Rajasthan), Great Nicobar, the Coco Islands, the Maldives, and three in neighbouring countries (Afghanistan, Pakistan, Thailand), 730–1369 km from the nearest receiver. The rule is land, not national territory. An India-only network would filter on the `country` column.
+- **Random picks land near existing receivers** (median 106 km over Brazil), because most land cells are already near the network.
+- Farthest-point ignores physics and favours the box edges. It is a baseline; the model-based policy (#28) is what should beat it.
+
+![Site check](docs/figures/site-check-11may2024.png)
 - India's map looks calm because it has so little data (the model learns very long correlation lengths from 173 cells), not because its ionosphere was calm. Its uncertainty is a lower bound.
 
 ## Method
@@ -156,6 +171,7 @@ What we can and cannot say from this:
 - Reconstruction:
 - Uncertainty:
 - Blind-spot score: mean of three parts, equal weights: reducible predictive std (the part above the noise floor) and distance to the nearest receiver, each scaled to 0–1 inside the box, plus the share of the day the cell has no data. Equal weights because no part has a physical reason to dominate; see `scripts/uncertainty_check.py`.
+- Candidate sites: any 1° cell with land (Natural Earth 1:110m) or a listed island; never open ocean (`placement.candidate_cells`, #30).
 - Placement policy:
 - Baselines:
 - Evaluation protocol (splits, seeds, removal levels):
@@ -226,6 +242,7 @@ We are all tech leads: everyone codes and reviews. Science is led by Sashreek an
 
 **Software**
 - IGRF magnetic field via `ppigrf`; numpy, h5py, scipy, scikit-learn, matplotlib, plotly, streamlit.
+- Natural Earth 1:110m Admin 0 countries, public domain: https://www.naturalearthdata.com/ (read with geopandas and pyogrio for the candidate-cell file only).
 
 ## AI tools used
 
