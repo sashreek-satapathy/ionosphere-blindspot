@@ -1,0 +1,41 @@
+name: Progress
+
+on:
+  issues:
+    types: [opened, closed, reopened, edited, deleted, labeled, unlabeled, milestoned, demilestoned]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: progress
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - name: Rebuild progress section and epic checklists, then push
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          # Always rebuild on top of the newest commit; retry if another run pushed first.
+          for attempt in 1 2 3 4 5; do
+            git fetch -q origin "$BRANCH"
+            git reset -q --hard "origin/$BRANCH"
+            python3 scripts/update_progress.py
+            if git diff --quiet README.md; then echo "No change"; exit 0; fi
+            git commit -qam "chore: update progress"
+            if git push -q origin "HEAD:$BRANCH"; then echo "Pushed on attempt $attempt"; exit 0; fi
+            echo "Push rejected (another run pushed first); retrying"
+            sleep $((attempt * 3))
+          done
+          echo "Could not push after 5 attempts"; exit 1

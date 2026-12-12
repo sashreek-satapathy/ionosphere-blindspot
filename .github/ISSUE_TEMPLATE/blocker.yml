@@ -1,0 +1,17 @@
+name: Blocker / question
+description: Something is stopping work, or a decision is needed
+labels: [blocked]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is blocked and why
+    validations: {required: true}
+  - type: input
+    id: who
+    attributes:
+      label: Who can unblock it
+  - type: textarea
+    id: options
+    attributes:
+      label: Options you see
