@@ -391,6 +391,7 @@ We are all tech leads: everyone codes and reviews. Science is led by Sashreek an
 |---|---|---|
 | Sashreek Satapathy | Claude (Anthropic), via Claude Code | The science, ideation, logic and algorithms are Sashreek's, and part of the code. Claude Code, run under his direction, wrote and ran the rest of the code, the checks and the documentation (data checks, benchmark, robustness and validation checks, app features, README) and managed the repository (issues, merges, CI). |
 | Logan | GPT-6.3 Astra (OpenAI) | Wrote and ran code and documentation under Logan's direction. |
+| Prithwijit Mallik | GPT-6 (OpenAI) | Finding and fixing bugs, reading error messages, improving and organising Python scripts, running tests and reproducibility checks, and reviewing documentation. He reviewed and tested every suggestion before using it. |
 | Rudra Jadhav | GitHub Copilot | UI polish of the app (#56) and the README sections on motivation, related work and scope (#57). |
 
 ## Pre-existing code declaration
