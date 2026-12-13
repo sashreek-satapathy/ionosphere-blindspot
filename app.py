@@ -306,7 +306,7 @@ with tab_bench:
     st.subheader("Measured error after losing receivers")
     run = benchmark_run()
     if run is None:
-        st.info("No benchmark run yet. Run `python benchmark.py` (about 3 minutes) and reload.")
+        st.info("No benchmark run yet. Run `python benchmark.py` (about 7 minutes) and reload.")
     else:
         bm = pd.read_csv(run / "metrics.csv")
         kb = min(bm["k"].unique(), key=lambda v: abs(v - k))
