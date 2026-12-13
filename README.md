@@ -72,7 +72,7 @@
 What the app shows, for Brazil or India at any 5-minute step on 11 May 2024:
 - **Map:** four layers from the Gaussian process fitted at that step: VTEC estimate, uncertainty (reducible std), coverage (measured now) and blind-spot score, with receivers, the region box and the dip equator.
 - **New receivers:** numbered stars for each placement policy and budget k (1–10), picked from land and island cells only, with a dotted circle for what each one sees (536 km), and the uncertainty before and after adding them.
-- **Data-loss test:** hides 25–75% of the measured 4° × 4° blocks, refits, and scores the map on the hidden cells (MAE, RMSE, share of truth within 1σ and 2σ).
+- **Data-loss test:** removes 25–75% of the receivers inside the box, with the same rule as the benchmark: a cell's data is lost when every receiver within 536 km of it is removed. It refits, scores the map on the lost cells (MAE, RMSE, share of truth within 1σ and 2σ) and places new receivers around the receivers that remain.
 - **Benchmark:** uncertainty after adding k receivers for every policy (random over 20 seeds), with a before/after scorecard. The measured-error benchmark (#32) appears there once a run saves `results/<run_id>/metrics.csv`.
 
 ## Quick start

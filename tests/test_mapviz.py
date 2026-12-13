@@ -47,7 +47,7 @@ def test_layer_map_puts_field_under_markers_and_numbers_sites():
     assert fig.data[0].type == "choropleth" and len(fig.data[0].z) == vals.size
     assert fig.data[0].zmax == 1
     assert list(fig.data[-1].text) == ["1", "2"]
-    assert any(t.name.startswith("Hidden") and len(t.lat) == 6 for t in fig.data)
+    assert any(t.name.startswith("Lost") and len(t.lat) == 6 for t in fig.data)
     fig2 = mapviz.layer_map(sites, "Brazil", lat, lon, vals, "Estimate", zmax=90, show_receivers=False)
     assert not any(str(t.name).startswith("Receivers") for t in fig2.data)
 

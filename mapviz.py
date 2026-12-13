@@ -85,7 +85,8 @@ def station_map(sites: pd.DataFrame, region: str, equator_lon=None, equator_lat=
         coastlinecolor="#999999", lataxis_range=[la0 - pad_deg, la1 + pad_deg],
         lonaxis_range=[lo0 - pad_deg, lo1 + pad_deg], showframe=False)
     fig.update_layout(margin=dict(l=0, r=0, t=10, b=0), height=560,
-                      legend=dict(orientation="h", yanchor="bottom", y=-0.12, x=0))  # text colour follows the app theme
+                      legend=dict(orientation="h", yanchor="bottom", y=-0.12, x=0, bgcolor="white",
+                                  font=dict(color=INK)))  # white like the map, so dark symbols show in either theme
     return fig
 
 
@@ -129,10 +130,12 @@ def circle(lat0: float, lon0: float, radius_km: float, n: int = 73):
 
 def layer_map(sites: pd.DataFrame, region: str, lat, lon, values, layer: str, geojson=None,
               equator_lon=None, equator_lat=None, zmax=None, suggested: pd.DataFrame | None = None,
-              hidden=None, show_receivers: bool = True, view_km: float | None = None) -> go.Figure:
-    """The station map with a field layer underneath, hidden cells and numbered suggested sites on top.
+              hidden=None, show_receivers: bool = True, view_km: float | None = None,
+              removed: pd.DataFrame | None = None) -> go.Figure:
+    """The station map with a field layer underneath, lost cells and numbered suggested sites on top.
 
-    values: (len(lat), len(lon)) grid. hidden: boolean grid of cells hidden in the data-loss test.
+    values: (len(lat), len(lon)) grid. hidden: boolean grid of cells whose data was lost in the data-loss test.
+    removed: receivers removed in the data-loss test (lat, lon), drawn as crosses.
     suggested: ranked sites with lat, lon, rank (and optionally place, km_to_receiver).
     view_km: if given, a dotted circle of that radius around each suggested site (what it can see).
     """
@@ -160,7 +163,11 @@ def layer_map(sites: pd.DataFrame, region: str, lat, lon, values, layer: str, ge
         h = np.asarray(hidden, dtype=bool)
         fig.add_trace(go.Scattergeo(lat=LAT[h], lon=LON[h], mode="markers", hoverinfo="skip",
                                     marker=dict(symbol="square-open", size=7, color=INK, line=dict(width=1)),
-                                    name=f"Hidden in the data-loss test ({int(h.sum())} cells)"))
+                                    name=f"Lost with the removed receivers ({int(h.sum())} cells)"))
+    if show_receivers and removed is not None and len(removed):
+        fig.add_trace(go.Scattergeo(lat=removed["lat"], lon=removed["lon"], mode="markers", hoverinfo="skip",
+                                    marker=dict(symbol="x-thin", size=7, color=MUTED, line=dict(width=1.5, color=MUTED)),
+                                    name=f"Receivers removed ({len(removed)})"))
     if view_km and suggested is not None and len(suggested):
         ring_lat, ring_lon = [], []
         for la, lo in zip(suggested["lat"], suggested["lon"]):

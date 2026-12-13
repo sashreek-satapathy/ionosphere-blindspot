@@ -13,6 +13,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
+import benchmark
 import evaluation
 import mapviz
 import placement
@@ -25,8 +26,7 @@ TEC_FILE = RAW / "gps240511g.003.hdf5"
 SITE_FILE = RAW / "site_20240511.002.h5"
 RESULTS = ROOT / "results"
 DAY0 = pd.Timestamp("2024-05-11", tz="UTC")
-BLOCK_DEG = 4             # the data-loss test hides whole 4 x 4 deg blocks, as in the uncertainty check (#24)
-REACH_DEG = 10            # existing receivers count if they are within 10 deg of the box
+REACH_DEG = benchmark.REACH_DEG  # existing receivers count if they are within 10 deg of the box
 RANDOM_SEEDS = range(20)  # the method spec asks for at least 20 seeds for the random baseline
 VIEW = placement.VIEW_KM  # a new receiver sees every cell within 536 km (30 deg cutoff, 350 km shell)
 POLICY_NAMES = {"none": "No new receivers", "random": "Random", "farthest_point": "Farthest point",
@@ -77,43 +77,37 @@ def snapshot(region: str, step: int) -> dict:
     return dict(lat=lat, lon=lon, cube=cube, sites=sites, obs=obs, model=model)
 
 
-def hidden_rows(obs: pd.DataFrame, lat, lon, share: float, seed: int):
-    """Observation rows in hidden 4 x 4 deg blocks, drawn among the blocks with data inside the box."""
-    bi = np.floor((obs["lat"].to_numpy() - lat.min()) / BLOCK_DEG).astype(int)
-    bj = np.floor((obs["lon"].to_numpy() - lon.min()) / BLOCK_DEG).astype(int)
-    block = bi * 1000 + bj
-    inbox = (obs["lat"].between(lat.min(), lat.max()) & obs["lon"].between(lon.min(), lon.max())).to_numpy()
-    blocks = np.unique(block[inbox])
-    n = int(round(share * len(blocks)))
-    hide = np.random.default_rng(seed).choice(blocks, n, replace=False) if n else np.array([], int)
-    return np.isin(block, hide), inbox
-
-
-@st.cache_resource(show_spinner="Refitting and mapping...", max_entries=48)
+@st.cache_resource(show_spinner="Removing receivers and refitting...", max_entries=48)
 def scenario(region: str, step: int, share: float, seed: int) -> dict:
-    """The model with a share of measured blocks hidden (share 0 = all data), its grid and scores."""
+    """The model after losing a share of the receivers inside the box (share 0 = all of them), its grid and scores.
+
+    Same rule as benchmark.py: a nested random share of the in-box receivers is removed, and an in-box cell is
+    lost when every receiver within VIEW_KM of it was removed. Cells no receiver sees are kept.
+    """
     s = snapshot(region, step)
-    lat, lon, obs, cube = s["lat"], s["lon"], s["obs"], s["cube"]
-    hide, inbox = hidden_rows(obs, lat, lon, share, seed)
-    model = s["model"].refit_fixed(obs[~hide]) if hide.any() else s["model"]
+    lat, lon, obs, cube, sites = s["lat"], s["lon"], s["obs"], s["cube"], s["sites"]
+    receivers = benchmark.load_receivers(region)  # within REACH_DEG of the box
+    removed = benchmark.lose_receivers(receivers, share, seed) if share else np.zeros(len(receivers), bool)
+    lost = np.zeros(len(obs), bool)
+    if removed.any():
+        inbox = mapviz.in_box(obs, mapviz.BOXES[region]).to_numpy()
+        lost[inbox] = benchmark.lost_cells(obs[inbox], receivers, removed)
+        gone = set(zip(receivers.loc[removed, "lat"].round(4), receivers.loc[removed, "lon"].round(4)))
+        sites = sites[[(a, b) not in gone for a, b in zip(sites["lat"].round(4), sites["lon"].round(4))]]
+    model = s["model"].refit_fixed(obs[~lost]) if lost.any() else s["model"]
     hidden = np.zeros((lat.size, lon.size), bool)
-    test = hide & inbox
     scores = None
-    if test.any():
-        t = obs[test]
+    if lost.any():
+        t = obs[lost]
         hidden[np.rint(t["lat"] - lat[0]).astype(int), np.rint(t["lon"] - lon[0]).astype(int)] = True
         cube = cube.copy()
-        cube[hidden, step] = np.nan  # hidden cells count as unmeasured now
+        cube[hidden, step] = np.nan  # lost cells count as unmeasured now
         mean, std = model.predict(t["lat"].to_numpy(), t["lon"].to_numpy())
         scores = evaluation.score(t["value"].to_numpy(), mean, std)
-    ds = uncertainty.build_snapshot(model, lat, lon, cube, s["sites"], step=step)
-    return dict(model=model, ds=ds, post=placement.GridPosterior(model, lat, lon), hidden=hidden, scores=scores)
-
-
-def receivers_in_reach(sites: pd.DataFrame, region: str) -> pd.DataFrame:
-    (a, b), (c, d) = mapviz.BOXES[region]
-    keep = sites["lat"].between(a - REACH_DEG, b + REACH_DEG) & sites["lon"].between(c - REACH_DEG, d + REACH_DEG)
-    return sites[keep].reset_index(drop=True)
+    ds = uncertainty.build_snapshot(model, lat, lon, cube, sites, step=step)
+    return dict(model=model, ds=ds, post=placement.GridPosterior(model, lat, lon), hidden=hidden, scores=scores,
+                removed=receivers[removed].reset_index(drop=True), remaining=receivers[~removed].reset_index(drop=True),
+                in_box_removed=int((removed & receivers["in_box"].to_numpy()).sum()))
 
 
 def suggest(policy: str, region: str, k: int, seed: int, post, existing: pd.DataFrame) -> pd.DataFrame:
@@ -132,7 +126,7 @@ def suggest(policy: str, region: str, k: int, seed: int, post, existing: pd.Data
 def policy_scores(region: str, step: int, share: float, seed: int, k: int) -> pd.DataFrame:
     """Mean reducible std in the box after adding k receivers, per policy (random: over 20 seeds)."""
     sc = scenario(region, step, share, seed)
-    post, existing = sc["post"], receivers_in_reach(load_sites(), region)
+    post, existing = sc["post"], sc["remaining"]
     rows = []
     for name in placement.POLICIES:
         vals = []
@@ -196,12 +190,14 @@ with st.sidebar:
 
     st.divider()
     st.header("Data-loss test")
-    share = st.select_slider("Hide measured blocks", options=[0, 25, 50, 75], value=0, format_func=lambda v: f"{v}%",
-                             help="Hides whole 4° × 4° blocks of measured cells inside the box, refits the model "
-                                  "without them, and scores it on the hidden cells. The TEC file is a grid, not one "
-                                  "record per receiver, so hidden blocks stand in for lost stations.") / 100
+    share = st.select_slider("Receivers lost inside the box", options=[0, 25, 50, 75], value=0,
+                             format_func=lambda v: f"{v}%",
+                             help=f"Removes this share of the receivers inside the box (random; 50% includes the 25%). "
+                                  f"A cell's data is lost when every receiver within {VIEW:.0f} km of it is removed. "
+                                  "The model is refit without those cells and scored on them, and new receivers are "
+                                  "placed around the receivers that remain. Same rule as the benchmark.") / 100
     seed = st.number_input("Seed", min_value=0, max_value=99, value=0,
-                           help="Used by the random policy and to choose the hidden blocks.")
+                           help="Used by the random policy and to choose which receivers are lost.")
     st.divider()
     st.caption("All data is real: Madrigal GNSS TEC for 11 May 2024. Nothing on this page is synthetic.")
 
@@ -215,21 +211,23 @@ except Exception as e:  # show a readable error instead of a traceback
 
 ds, post, model = sc["ds"], sc["post"], sc["model"]
 lat, lon = snap["lat"], snap["lon"]
-existing = receivers_in_reach(sites, region)
+existing = sc["remaining"]
 picks = suggest(policy, region, k, int(seed), post, existing)
 idx = post.cell_index(picks["lat"], picks["lon"]) if len(picks) else ()
 before, after = post.reducible_std(), post.after_receivers(picks["lat"], picks["lon"])
-inside = mapviz.in_box(sites, mapviz.BOXES[region])
+shown = sites[~sites["site"].isin(sc["removed"]["station_id"])]  # receivers still working
+inside = mapviz.in_box(shown, mapviz.BOXES[region])
 
 tab_map, tab_bench, tab_data = st.tabs(["Map", "Benchmark", "Data & limits"])
 
 with tab_map:
     c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Receivers in box", f"{int(inside.sum())}")
+    c1.metric("Receivers in box", f"{int(inside.sum())}",
+              delta=f"-{sc['in_box_removed']} removed" if sc["in_box_removed"] else None, delta_color="off")
     cov = ds["coverage"].values
     c2.metric("Cells with data now", f"{100 * cov.mean():.0f}%",
               help=f"{int(cov.sum())} of {cov.size} cells (1° × 1°) have a measurement at {when:%H:%M} UTC"
-                   + (", after hiding blocks for the data-loss test." if share else "."))
+                   + (", after removing receivers for the data-loss test." if share else "."))
     c3.metric("Mean uncertainty now", f"{before.mean():.1f} TECU",
               help=f"Mean reducible std over the box. The noise floor ({model.noise_sd:.1f} TECU) is left out: "
                    "receivers cannot reduce it.")
@@ -243,23 +241,31 @@ with tab_map:
               "Coverage": cov.astype(float), "Blind-spot score": ds["blindspot"].values}[layer]
     zmax = {"Estimate": float(np.nanpercentile(snap["cube"], 99.5)), "Uncertainty": float(before.max())}.get(layer)
     lons, lats = equator(region)
-    fig = mapviz.layer_map(sites, region, lat, lon, values, layer, geojson=geojson(region),
+    fig = mapviz.layer_map(shown, region, lat, lon, values, layer, geojson=geojson(region),
                            equator_lon=lons, equator_lat=lats, zmax=zmax, suggested=picks,
-                           hidden=sc["hidden"] if share else None, show_receivers=show_rx, view_km=VIEW)
+                           hidden=sc["hidden"] if share else None, show_receivers=show_rx, view_km=VIEW,
+                           removed=sc["removed"] if share else None)
     st.plotly_chart(fig, width="stretch", config={"scrollZoom": False, "displaylogo": False})
     note = mapviz.LAYERS[layer]["about"]
     if layer == "Uncertainty":
         note += (f" Showing it **after** adding the {k} suggested receivers." if show_after else
                  " Tick *Map uncertainty after adding them* in the sidebar to see the drop.")
     st.caption(f"{note} Stars: suggested new receivers in pick order; dotted circles: what each one sees "
-               f"({VIEW:.0f} km). Dark dots: receivers. "
+               f"({VIEW:.0f} km). Dark dots: receivers" + ("; crosses: receivers removed in the data-loss test; "
+                                                            "open squares: cells whose data was lost with them. "
+                                                            if share else ". ") +
                "Dashed orange: magnetic (dip) equator, where the equatorial ionization anomaly is centred.")
 
+    if share and not sc["scores"]:
+        st.info(f"Data-loss test: {sc['in_box_removed']} receivers removed, but every measured cell still has a "
+                f"working receiver within {VIEW:.0f} km, so no data was lost. Try a larger share or another seed.")
     if sc["scores"]:
         s = sc["scores"]
-        st.subheader("Data-loss test: how good is the map where data was hidden?")
+        st.subheader("Data-loss test: how good is the map where data was lost?")
         d1, d2, d3, d4 = st.columns(4)
-        d1.metric("Hidden cells scored", f"{s['n']}")
+        d1.metric("Lost cells scored", f"{s['n']}",
+                  help=f"Cells whose every receiver within {VIEW:.0f} km was removed. Their real values are known, "
+                       "so the map can be checked there.")
         d2.metric("Error (MAE / RMSE)", f"{s['mae']:.1f} / {s['rmse']:.1f} TECU")
         d3.metric("Truth within 1σ", f"{100 * s['cov_1sigma']:.0f}%", help="Honest uncertainty gives about 68%.")
         d4.metric("Truth within 2σ", f"{100 * s['cov_2sigma']:.0f}%", help="Honest uncertainty gives about 95%.")
@@ -294,7 +300,8 @@ with tab_bench:
     st.caption(f"Lower is better. Random is the mean over {len(RANDOM_SEEDS)} seeds (error bar: ±1 standard deviation "
                f"across seeds). Every policy picks from the same land and island cells. Each new receiver measures every "
                f"cell within {VIEW:.0f} km. Computed from the Gaussian "
-               f"process at {when:%H:%M} UTC" + (f", with {int(100 * share)}% of blocks hidden." if share else "."))
+               f"process at {when:%H:%M} UTC" + (f", with {int(100 * share)}% of the receivers inside the box removed."
+                                                  if share else "."))
 
     card = pd.DataFrame({
         "Policy": scores["name"], "Mean uncertainty (TECU)": scores["mean"].round(2),
@@ -358,6 +365,7 @@ with tab_data:
         f"- A new receiver is assumed to measure every 1° cell within {VIEW:.0f} km (30° elevation cutoff at 350 km) "
         "in each 5-minute step. A real receiver sees one pierce point per satellite, so this is optimistic; "
         "counting only its own cell would be the pessimistic case.\n"
-        "- Hidden blocks stand in for lost receivers: the TEC file is a grid, not one record per receiver.\n"
+        f"- The TEC file is a grid, not one record per receiver, so the data-loss test treats a cell as lost when "
+        f"every receiver within {VIEW:.0f} km of it is removed, as the benchmark does.\n"
         "- One storm day, two regions. Results for other days are not tested.\n\n"
         "Full provenance, checksums, method and limitations are in the repository README.")
