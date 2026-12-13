@@ -13,3 +13,4 @@ data/raw/
 *.gz
 results/
 .streamlit/secrets.toml
+outputs/
