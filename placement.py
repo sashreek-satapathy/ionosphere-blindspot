@@ -162,6 +162,56 @@ class GridPosterior:
         return np.sqrt(np.clip(var, 0.0, None)).reshape(self.shape)
 
 
+def greedy_variance_sites(candidates: pd.DataFrame, existing: pd.DataFrame, k: int,
+                          seed: int = 0, model=None) -> pd.DataFrame:
+    """Rank up to k receivers by total variance removed across the box (#28).
+
+    Pass a GridPosterior as model. benchmark.py builds it from the training cells left after
+    receiver loss and passes the candidate cells that are not final-test cells. Existing
+    observations are already in the posterior. No measured values or randomness are needed
+    to score a new footprint. Each step scores the 60 candidates with the most remaining
+    variance in their uncovered footprint exactly, and takes the best.
+    """
+    if not isinstance(k, (int, np.integer)) or k < 0:
+        raise ValueError("k must be a nonnegative integer")
+    if not k or candidates.empty:
+        return _ranked(candidates, [])
+    post = model
+    if not hasattr(post, "footprint") or not hasattr(post, "cov") or not hasattr(post, "noise_var"):
+        raise ValueError("greedy_variance requires model=GridPosterior(gpr, lat, lon)")
+
+    # The app reuses this posterior for every policy and budget.
+    P, noise = post.cov.copy(), post.noise_var
+    candidates = candidates.drop_duplicates(["lat", "lon"])
+    foot = [post.footprint(a, b) for a, b in zip(candidates["lat"], candidates["lon"])]
+    covered = np.zeros(P.shape[0], dtype=bool)
+    order = []
+    for _ in range(min(k, len(foot))):
+        # Shortlist by remaining local variance, then score the whole grid.
+        var = np.diag(P)
+        new = [F[~covered[F]] for F in foot]
+        short = np.argsort([-var[F].sum() for F in new])[:60]
+        best, best_gain = None, -1.0
+        for c in short:
+            F = new[c]
+            if not F.size:
+                continue
+            cross = P[:, F]
+            solved = np.linalg.solve(P[np.ix_(F, F)] + noise * np.eye(F.size), cross.T)
+            gain = np.einsum("gs,sg->", cross, solved)
+            if gain > best_gain:
+                best, best_gain = c, gain
+                best_cross, best_solved = cross, solved
+        if best is None:
+            break
+        # Condition once on the union of newly seen cells. A picked site's
+        # entire footprint is now covered, so it cannot be selected again.
+        P -= best_cross @ best_solved
+        covered[new[best]] = True
+        order.append(best)
+    return _ranked(candidates, order)
+
+
 def select_sites(policy: str, candidates: pd.DataFrame, existing: pd.DataFrame, k: int,
                  seed: int, model=None) -> pd.DataFrame:
     """One entry point for every policy, so the benchmark treats them all the same.
@@ -178,4 +228,5 @@ POLICIES = {
     "random": lambda candidates, existing, k, seed, model=None: random_sites(candidates, k, seed),
     "farthest_point": lambda candidates, existing, k, seed, model=None:
         farthest_point_sites(candidates, existing, k, seed),
+    "greedy_variance": greedy_variance_sites,
 }
