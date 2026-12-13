@@ -1,17 +1,17 @@
-# IONOSPHERE BLINDSPOT: Python 3.11
-# Install: pip install -r requirements.txt
+# IONOSPHERE BLINDSPOT: Python 3.11 (tested with 3.11.14 on macOS arm64)
+# Install: python3.11 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
 
 # Data
 numpy==2.4.6
 pandas==3.1.2
-h5py==3.16.0
-xarray==2026.9.0
+h5py==3.16.0            # Madrigal TEC, site list and ROTI files are HDF5
+xarray==2026.9.0        # H6 snapshot grids
 
 # Model and placement
 scipy==1.17.1
-scikit-learn==1.9.1
+scikit-learn==1.9.1     # Gaussian process regression
 
-# Magnetic field
+# Magnetic field (dip equator, dip latitude). We use ppigrf, not apexpy: apexpy fails to build on macOS.
 ppigrf==2.2.0
 
 # Figures and app
@@ -19,8 +19,8 @@ matplotlib==3.11.2
 plotly==7.2.0
 streamlit==1.68.0
 
-# Tests
+# Tests: python -m pytest
 pytest==9.2.0
 
-# Optional, only to rebuild data/candidate_cells.csv:
-# pip install geopandas==1.2.1 pyogrio==0.13.0 && python scripts/make_candidate_cells.py
+# Optional, only to rebuild data/candidate_cells.csv (the file is committed):
+#   pip install geopandas==1.2.1 pyogrio==0.13.0 && python scripts/make_candidate_cells.py

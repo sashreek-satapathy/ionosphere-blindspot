@@ -12,40 +12,40 @@
 ## Progress
 
 <!-- PROGRESS:START -->
-![progress](https://img.shields.io/badge/progress-35%25-orange)
+![progress](https://img.shields.io/badge/progress-59%25-orange)
 
-**Overall:** `███████░░░░░░░░░░░░░` **35%** — 13 of 37 tasks done
+**Overall:** `████████████░░░░░░░░` **59%** — 22 of 37 tasks done
 
 | Milestone | Progress | Done |
 |---|---|---|
 | [H0 · Kickoff & freeze problem](https://github.com/sashreek-satapathy/ionosphere-blindspot/milestone/1) | `████████████` 100% | 3/3 |
 | [H1 · Feasibility gate](https://github.com/sashreek-satapathy/ionosphere-blindspot/milestone/2) | `████████░░░░` 67% | 2/3 |
-| [H10 · Placement optimizer](https://github.com/sashreek-satapathy/ionosphere-blindspot/milestone/7) | `████░░░░░░░░` 33% | 1/3 |
-| [H12 · Baselines & evaluation](https://github.com/sashreek-satapathy/ionosphere-blindspot/milestone/8) | `░░░░░░░░░░░░` 0% | 0/3 |
+| [H10 · Placement optimizer](https://github.com/sashreek-satapathy/ionosphere-blindspot/milestone/7) | `████████████` 100% | 3/3 |
+| [H12 · Baselines & evaluation](https://github.com/sashreek-satapathy/ionosphere-blindspot/milestone/8) | `████████████` 100% | 3/3 |
 | [H14 · Scientific audit](https://github.com/sashreek-satapathy/ionosphere-blindspot/milestone/9) | `░░░░░░░░░░░░` 0% | 0/2 |
 | [H16 · Polish core flow](https://github.com/sashreek-satapathy/ionosphere-blindspot/milestone/10) | `░░░░░░░░░░░░` 0% | 0/3 |
 | [H18 · README & reproducibility](https://github.com/sashreek-satapathy/ionosphere-blindspot/milestone/11) | `░░░░░░░░░░░░` 0% | 0/2 |
 | [H2 · Data pipeline & first map](https://github.com/sashreek-satapathy/ionosphere-blindspot/milestone/3) | `█████████░░░` 75% | 3/4 |
 | [H20 · Demo & Q&A](https://github.com/sashreek-satapathy/ionosphere-blindspot/milestone/12) | `░░░░░░░░░░░░` 0% | 0/2 |
 | [H22 · Freeze & submit](https://github.com/sashreek-satapathy/ionosphere-blindspot/milestone/13) | `░░░░░░░░░░░░` 0% | 0/2 |
-| [H4 · Reconstruction](https://github.com/sashreek-satapathy/ionosphere-blindspot/milestone/4) | `██████░░░░░░` 50% | 2/4 |
-| [H6 · Uncertainty & blind spots](https://github.com/sashreek-satapathy/ionosphere-blindspot/milestone/5) | `████████░░░░` 67% | 2/3 |
-| [H8 · Masking experiment](https://github.com/sashreek-satapathy/ionosphere-blindspot/milestone/6) | `░░░░░░░░░░░░` 0% | 0/3 |
+| [H4 · Reconstruction](https://github.com/sashreek-satapathy/ionosphere-blindspot/milestone/4) | `█████████░░░` 75% | 3/4 |
+| [H6 · Uncertainty & blind spots](https://github.com/sashreek-satapathy/ionosphere-blindspot/milestone/5) | `████████████` 100% | 3/3 |
+| [H8 · Masking experiment](https://github.com/sashreek-satapathy/ionosphere-blindspot/milestone/6) | `████████░░░░` 67% | 2/3 |
 
 | Owner | Progress | Done | Open tasks |
 |---|---|---|---|
-| Sashreek | `█████░░░░░░░` 42% | 5/12 | [view](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues?q=is%3Aopen+label%3Aowner%3Asashreek) |
-| Logan | `██████░░░░░░` 50% | 6/12 | [view](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues?q=is%3Aopen+label%3Aowner%3Alogan) |
-| Prithwijit | `██░░░░░░░░░░` 13% | 2/15 | [view](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues?q=is%3Aopen+label%3Aowner%3Aprithwijit) |
-| Rudra | `███░░░░░░░░░` 21% | 3/14 | [view](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues?q=is%3Aopen+label%3Aowner%3Arudra) |
+| Sashreek | `███████░░░░░` 58% | 7/12 | [view](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues?q=is%3Aopen+label%3Aowner%3Asashreek) |
+| Logan | `████████░░░░` 67% | 8/12 | [view](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues?q=is%3Aopen+label%3Aowner%3Alogan) |
+| Prithwijit | `██░░░░░░░░░░` 20% | 3/15 | [view](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues?q=is%3Aopen+label%3Aowner%3Aprithwijit) |
+| Rudra | `████████░░░░` 64% | 9/14 | [view](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues?q=is%3Aopen+label%3Aowner%3Arudra) |
 
 | Epic | Status |
 |---|---|
 | ✅ [#1 EPIC · Science & data decision](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues/1) | 3/3 |
 | ✅ [#2 EPIC · Model & uncertainty](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues/2) | 4/4 |
-| ⬜ [#3 EPIC · Optimizer & benchmark](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues/3) | 0/4 |
+| ✅ [#3 EPIC · Optimizer & benchmark](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues/3) | 4/4 |
 | 🔄 [#4 EPIC · Platform & integration](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues/4) | 1/8 |
-| 🔄 [#5 EPIC · Streamlit app](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues/5) | 2/8 |
+| 🔄 [#5 EPIC · Streamlit app](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues/5) | 7/8 |
 | 🔄 [#6 EPIC · Validation & claims](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues/6) | 3/5 |
 | ⬜ [#7 EPIC · Demo & submission](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues/7) | 0/5 |
 <!-- PROGRESS:END -->
@@ -67,7 +67,13 @@
 ## Demo
 
 - Video (2–3 min): _link_
-- Live app: _link or "run locally"_
+- Live app: run locally with `streamlit run app.py` (needs the raw files in `data/raw/`, see Data and provenance).
+
+What the app shows, for Brazil or India at any 5-minute step on 11 May 2024:
+- **Map:** four layers from the Gaussian process fitted at that step: VTEC estimate, uncertainty (reducible std), coverage (measured now) and blind-spot score, with receivers, the region box and the dip equator.
+- **New receivers:** numbered stars for each placement policy and budget k (1–10), picked from land and island cells only, with a dotted circle for what each one sees (536 km), and the uncertainty before and after adding them.
+- **Data-loss test:** hides 25–75% of the measured 4° × 4° blocks, refits, and scores the map on the hidden cells (MAE, RMSE, share of truth within 1σ and 2σ).
+- **Benchmark:** uncertainty after adding k receivers for every policy (random over 20 seeds), with a before/after scorecard. The measured-error benchmark (#32) appears there once a run saves `results/<run_id>/metrics.csv`.
 
 ## Quick start
 
@@ -75,6 +81,8 @@
 python3.11 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 python scripts/data_check.py                              # checks the raw data, draws the data-check figure
+python benchmark.py                                     # reproduces the benchmark (about 3 minutes, writes results/<run_id>/)
+python scripts/benchmark_figure.py                      # benchmark figure and the tracked copy in docs/benchmark/
 streamlit run app.py                                    # opens the app
 ```
 
@@ -167,20 +175,52 @@ What we can and cannot say from this:
 
 ## Method
 
-- Reconstruction:
-- Uncertainty:
+- Reconstruction: Gaussian process regression per 5-minute snapshot (`model.GPR`): Constant × Matérn 3/2 + white noise, separate latitude and longitude length scales bounded at 200–2000 km, inputs in km, trained on the box plus a 5° margin. IDW (power 2) is the baseline (`model.IDW`).
+- Uncertainty: the GPR predictive std; the part above the fitted noise floor (reducible std) is what new receivers can lower.
 - Blind-spot score: mean of three parts, equal weights: reducible predictive std (the part above the noise floor) and distance to the nearest receiver, each scaled to 0–1 inside the box, plus the share of the day the cell has no data. Equal weights because no part has a physical reason to dominate; see `scripts/uncertainty_check.py`.
 - Candidate sites: any 1° cell with land (Natural Earth 1:110m) or a listed island; never open ocean (`placement.candidate_cells`, #30).
-- Placement policy:
-- Baselines:
-- Evaluation protocol (splits, seeds, removal levels):
+- New receiver model: it measures every 1° cell within 536 km, the ground distance to its farthest pierce point at the 350 km shell with a 30° elevation cutoff (`placement.view_radius_km`). Its effect on uncertainty comes from the Gaussian process without refitting (`placement.GridPosterior`).
+- Placement policies (`placement.POLICIES`): random, farthest point (each pick is the candidate farthest from every receiver and earlier pick), and greedy uncertainty reduction (#28) once merged. All pick from the same land and island cells.
+- Baselines: no new receivers; random placement over 20 seeds.
+- Evaluation protocol (`benchmark.py`): per case and seed, split the quality-checked cells into training, tuning and final-test 4° blocks (20% each held out, final test drawn first; `splits.py`). Remove 0/25/50/75% of the receivers inside the box (nested); a training cell is lost when every receiver within 536 km of it is removed. Place k = 5 or 10 new receivers per policy on land or island cells that are not final-test cells; each reveals the held-out tuning and lost cells within 536 km. Refit with the kernel learned on the training cells and score MAE, RMSE and 1σ/2σ coverage on the final-test cells, which are never revealed. 3 cases × 4 removal levels × 2 budgets × 20 seeds.
 
 ## Results
 
-_Reported results should include the dataset, time step, region, model settings, and validation procedure so that each result can be reproduced._
+_Only numbers produced by `benchmark.py`. Run `20261213T0824Z-9afcf80` (commit 9afcf80, 1440 runs, 155 s); config, per-run scores and summary are in [docs/benchmark/](docs/benchmark/)._
 
-| Policy | MAE | RMSE | 1σ coverage | Runs |
-|---|---|---|---|---|
+![Benchmark: MAE after losing receivers, per placement policy](docs/figures/benchmark-11may2024.png)
+
+75% of the receivers inside the box removed, then 5 new receivers placed. Scores are on final-test 4° blocks that no
+receiver reveals, mean over 20 seeds. The change is paired by seed against placing nothing, with a 95% interval.
+"Won back" is the share of the error added by the removal that the new receivers remove.
+
+| Case | Policy | MAE (TECU) | RMSE (TECU) | Change vs none | Won back | Within 1σ / 2σ | Runs |
+|---|---|---|---|---|---|---|---|
+| Brazil 00:00 UTC (storm night) | No new receivers | 4.78 | 7.05 | | | 83% / 96% | 20 |
+| | Random | 4.69 | 6.91 | −0.09 ± 0.09 | 50% | 82% / 96% | 20 |
+| | Farthest point | **4.62** | 6.73 | −0.16 ± 0.10 | 93% | 81% / 95% | 20 |
+| Brazil 17:00 UTC (storm day) | No new receivers | 2.22 | 3.00 | | | 75% / 95% | 20 |
+| | Random | 2.18 | 2.95 | −0.04 ± 0.03 | 60% | 74% / 94% | 20 |
+| | Farthest point | **2.16** | 2.93 | −0.06 ± 0.03 | 85% | 73% / 94% | 20 |
+| India 15:30 UTC (night) | No new receivers | 3.63 | 4.65 | | | 68% / 94% | 20 |
+| | Random | 3.57 | 4.57 | −0.07 ± 0.09 | 39% | 66% / 92% | 20 |
+| | Farthest point | **3.46** | 4.30 | −0.18 ± 0.12 | 100% | 66% / 95% | 20 |
+
+What this shows, and what it does not:
+
+- Farthest point beats placing nothing in all three cases at 75% removal; the 95% intervals exclude zero. Random's
+  interval includes zero in Brazil at night and in India.
+- Farthest point beats random by 0.02–0.11 TECU at 75% removal and wins in 60–70% of seeds, but none of the three
+  gaps clears its 95% interval. Treat the ranking as a lean, not a proof.
+- The effects are small: 0.1–0.2 TECU on errors of 2–5 TECU. With all receivers kept (0% removal), 5 new receivers
+  gain 0.01–0.06 TECU, and only random in Brazil by day clears its interval.
+- With 10 new receivers, random catches up: it wins back 91–113% against 109–131% for farthest point, and in Brazil by
+  day random is slightly better at 0–50% removal. Full table: [docs/benchmark/metrics.csv](docs/benchmark/metrics.csv)
+  and the app's Benchmark tab.
+- Uncertainty is close to nominal in India (1σ 63–68%, nominal 68%) and conservative in Brazil (1σ 73–83%); 2σ is
+  92–96% everywhere (nominal 95%).
+- One storm day, three snapshots, two regions. Greedy uncertainty reduction (#28) is not in this run; rerun
+  `python benchmark.py` once it is merged.
 
 ## Limitations
 
@@ -188,6 +228,7 @@ _Reported results should include the dataset, time step, region, model settings,
 - Region- and event-specific; not a global or real-time product.
 - The Gaussian process assumes VTEC is equally smooth everywhere; near the equatorial anomaly its uncertainty is too small (uncertainty check above).
 - Structure smaller than a 1° cell (4.9 TECU on the storm night) cannot be reconstructed or removed by any receiver placement at this resolution.
+- A new receiver is assumed to measure every 1° cell within 536 km (30° elevation cutoff at the 350 km shell) in every 5-minute step. A real receiver sees one pierce point per visible satellite, so this is optimistic; counting only the receiver's own cell would be the pessimistic case. Cells seen by two new receivers count once.
 
 ## Team
 
