@@ -117,13 +117,24 @@ def cell_geojson(lat, lon, size_deg: float = 1.0) -> dict:
     return {"type": "FeatureCollection", "features": feats}
 
 
+def circle(lat0: float, lon0: float, radius_km: float, n: int = 73):
+    """Lat/lon points of a great circle of radius_km around (lat0, lon0), closed."""
+    r = 6371.0
+    d, p1, l1 = radius_km / r, np.radians(lat0), np.radians(lon0)
+    b = np.linspace(0, 2 * np.pi, n)
+    p2 = np.arcsin(np.sin(p1) * np.cos(d) + np.cos(p1) * np.sin(d) * np.cos(b))
+    l2 = l1 + np.arctan2(np.sin(b) * np.sin(d) * np.cos(p1), np.cos(d) - np.sin(p1) * np.sin(p2))
+    return np.degrees(p2), np.degrees(l2)
+
+
 def layer_map(sites: pd.DataFrame, region: str, lat, lon, values, layer: str, geojson=None,
               equator_lon=None, equator_lat=None, zmax=None, suggested: pd.DataFrame | None = None,
-              hidden=None, show_receivers: bool = True) -> go.Figure:
+              hidden=None, show_receivers: bool = True, view_km: float | None = None) -> go.Figure:
     """The station map with a field layer underneath, hidden cells and numbered suggested sites on top.
 
     values: (len(lat), len(lon)) grid. hidden: boolean grid of cells hidden in the data-loss test.
     suggested: ranked sites with lat, lon, rank (and optionally place, km_to_receiver).
+    view_km: if given, a dotted circle of that radius around each suggested site (what it can see).
     """
     spec = LAYERS[layer]
     lat, lon, values = np.asarray(lat), np.asarray(lon), np.asarray(values, dtype=float)
@@ -150,6 +161,15 @@ def layer_map(sites: pd.DataFrame, region: str, lat, lon, values, layer: str, ge
         fig.add_trace(go.Scattergeo(lat=LAT[h], lon=LON[h], mode="markers", hoverinfo="skip",
                                     marker=dict(symbol="square-open", size=7, color=INK, line=dict(width=1)),
                                     name=f"Hidden in the data-loss test ({int(h.sum())} cells)"))
+    if view_km and suggested is not None and len(suggested):
+        ring_lat, ring_lon = [], []
+        for la, lo in zip(suggested["lat"], suggested["lon"]):
+            cl, co = circle(la, lo, view_km)
+            ring_lat += list(cl) + [None]
+            ring_lon += list(co) + [None]
+        fig.add_trace(go.Scattergeo(lat=ring_lat, lon=ring_lon, mode="lines", hoverinfo="skip",
+                                    line=dict(color=INK, width=1, dash="dot"),
+                                    name=f"What each new receiver sees ({view_km:.0f} km)"))
     if suggested is not None and len(suggested):
         place = suggested["place"] if "place" in suggested else [""] * len(suggested)
         km = suggested["km_to_receiver"] if "km_to_receiver" in suggested else [np.nan] * len(suggested)

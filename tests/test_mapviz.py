@@ -50,3 +50,17 @@ def test_layer_map_puts_field_under_markers_and_numbers_sites():
     assert any(t.name.startswith("Hidden") and len(t.lat) == 6 for t in fig.data)
     fig2 = mapviz.layer_map(sites, "Brazil", lat, lon, vals, "Estimate", zmax=90, show_receivers=False)
     assert not any(str(t.name).startswith("Receivers") for t in fig2.data)
+
+
+def test_view_circles_are_drawn_at_the_right_distance():
+    from placement import haversine_km
+
+    la, lo = mapviz.circle(-10, -50, 536)
+    assert np.allclose(haversine_km(-10, -50, la, lo), 536, atol=0.5)
+    sites = pd.DataFrame({"site": ["a"], "lat": [-10.0], "lon": [-50.0]})
+    lat, lon = np.arange(-35.0, 13.0), np.arange(-75.0, -29.0)
+    sug = pd.DataFrame({"lat": [-5.0, -20.0], "lon": [-60.0, -45.0], "rank": [1, 2]})
+    fig = mapviz.layer_map(sites, "Brazil", lat, lon, np.zeros((lat.size, lon.size)), "Estimate",
+                           suggested=sug, view_km=536)
+    rings = [t for t in fig.data if str(t.name).startswith("What each new receiver sees")]
+    assert len(rings) == 1 and sum(v is None for v in rings[0].lat) == 2
