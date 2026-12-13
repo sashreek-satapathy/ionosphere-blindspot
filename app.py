@@ -35,6 +35,8 @@ INK, MUTED, BLUE, GREY = mapviz.INK, mapviz.MUTED, mapviz.BLUE, "#b3b3b3"
 # One colour per policy, fixed by identity (same as docs/figures/benchmark-11may2024.png)
 POLICY_COLOURS = {"none": GREY, "random": "#257de0", "farthest_point": "#f47230", "greedy_variance": "#00b894"}
 TRACKED_BENCHMARK = ROOT / "docs/benchmark"  # committed copy of the latest run, for a fresh clone
+VALIDATION = ROOT / "docs/validation"  # scripts/validation_check.py: other times, a quiet day, footprints
+DAY_NAMES = {"storm": "11 May (storm)", "quiet": "27 Dec (quiet)"}
 
 st.set_page_config(page_title="Ionosphere Blindspot", layout="wide")
 
@@ -56,6 +58,11 @@ def equator(region: str):
     (_, _), (lo0, lo1) = mapviz.BOXES[region]
     lons = np.arange(lo0 - 10, lo1 + 10.5, 1.0)
     return lons, mapviz.dip_equator(lons)
+
+
+@st.cache_data(show_spinner=False)
+def receivers_in_box(region: str) -> int:
+    return int(benchmark.load_receivers(region)["in_box"].sum())
 
 
 @st.cache_data(show_spinner=False)
@@ -166,10 +173,17 @@ missing = [p.name for p in (TEC_FILE, SITE_FILE) if not p.exists()]
 if missing:
     st.error(f"Missing data files in `data/raw/`: {', '.join(missing)}. See the README section *Data and provenance*.")
     st.stop()
+st.markdown(f"**The gap:** on 11 May 2024 the Madrigal receiver list has **{receivers_in_box('India')} receivers "
+            f"inside the India box** and {receivers_in_box('Brazil')} inside the Brazil box. Brazil is the test bench, "
+            "where receivers can be removed and the map checked against the data they took with them. India is where "
+            "the suggested sites matter.")
 
 with st.sidebar:
     st.header("View")
-    region = st.radio("Region", list(mapviz.BOXES), format_func=lambda r: f"{r} ({mapviz.ROLE[r]})")
+    region = st.radio("Region", list(mapviz.BOXES), index=list(mapviz.BOXES).index("India"),
+                      format_func=lambda r: f"{r} ({mapviz.ROLE[r]})",
+                      help="India is the application. Brazil, with a dense network, is the test bench where "
+                           "receivers can be removed and the lost data checked.")
     default_t = {"Brazil": 0, "India": 15 * 12 + 6}[region]  # about 21 local time in each box
     labels = [f"{i // 12:02d}:{5 * (i % 12):02d}" for i in range(288)]
     step = labels.index(st.select_slider(
@@ -353,6 +367,40 @@ with tab_bench:
         st.dataframe(table[["Case", "Removed", "Policy", "MAE", "vs no new receivers", "Better than none in",
                             "Within 1σ", "Within 2σ"]], hide_index=True, width="stretch")
 
+    sweep_file = VALIDATION / "sweep_runs.csv"
+    if sweep_file.exists():
+        st.subheader("Does it hold at other times, and on a quiet day?")
+        sw = pd.read_csv(sweep_file)
+        sw = sw[sw["region"] == region]
+        keys = ["day", "step", "seed"]
+        sw = sw[sw["policy"] != "none"].join(sw[sw["policy"] == "none"].set_index(keys)["mae"].rename("mae_none"), on=keys)
+        sw["change"] = sw["mae"] - sw["mae_none"]
+        g = sw.groupby(["day", "step", "policy"])["change"].agg(["mean", "count"]).reset_index()
+        g["when"] = g["day"].map(DAY_NAMES) + " " + g["step"].map(lambda v: f"{v // 12:02d}:00")
+        order = [f"{DAY_NAMES[d]} {h:02d}:00" for d in DAY_NAMES for h in sorted(g["step"].unique() // 12)]
+        f = go.Figure()
+        for p in [p for p in placement.POLICIES if p != "none"]:
+            e = g[g["policy"] == p]
+            f.add_trace(go.Scatter(
+                x=e["when"], y=e["mean"], mode="markers", name=policy_name(p),
+                marker=dict(size=10, color=POLICY_COLOURS.get(p, BLUE), line=dict(width=2, color="white")),
+                customdata=e["count"],
+                hovertemplate=f"{policy_name(p)}<br>%{{x}} UTC: %{{y:+.2f}} TECU vs no new receivers"
+                              "<br>mean of %{customdata} seeds<extra></extra>"))
+        f.add_hline(y=0, line=dict(color=MUTED, width=1))
+        f.update_layout(height=360, margin=dict(l=0, r=0, t=10, b=0), legend=dict(orientation="h", y=-0.45),
+                        xaxis=dict(categoryorder="array", categoryarray=order, tickangle=-45),
+                        yaxis=dict(title="Change in MAE vs none (TECU)", zeroline=False))
+        st.plotly_chart(f, width="stretch", config={"displaylogo": False})
+        wins = g.assign(b=g["mean"] < 0).groupby("policy")["b"].agg(["sum", "size"])
+        st.caption(
+            f"{region}, 75% of the receivers inside the box removed, 5 new receivers, mean over 20 seeds, every 3 hours "
+            "of the storm day (Kp 9) and of a quiet day (27 Dec 2024, Kp at most 1.3). Below zero: the new receivers "
+            "lowered the error on held-out cells. Beats placing nothing on average: "
+            + ", ".join(f"{policy_name(p)} at {int(wins.loc[p, 'sum'])} of {int(wins.loc[p, 'size'])} times"
+                        for p in placement.POLICIES if p in wins.index)
+            + ". From `scripts/validation_check.py`; tests and the footprint check are in `docs/validation/summary.md`.")
+
 with tab_data:
     st.markdown(
         "- **TEC:** Madrigal GNSS TEC, binned 1° × 1° × 5 min (`gps240511g.003.hdf5`), 11 May 2024. "
@@ -367,9 +415,15 @@ with tab_data:
         "- The uncertainty scorecard is the model's own estimate, not a measured error. Near the magnetic equator "
         "by day the model is over-confident (about 63% of held-out truth inside 1σ instead of 68%).\n"
         f"- A new receiver is assumed to measure every 1° cell within {VIEW:.0f} km (30° elevation cutoff at 350 km) "
-        "in each 5-minute step. A real receiver sees one pierce point per satellite, so this is optimistic; "
-        "counting only its own cell would be the pessimistic case.\n"
+        "in each 5-minute step. A real receiver sees one pierce point per satellite, so this is optimistic. "
+        "If it reveals only 10% of those cells, new receivers still lower the error on average in every benchmark "
+        "case, but farthest point and greedy win back 23–50% of the lost error instead of 85–135% "
+        "(`docs/validation/summary.md`).\n"
         f"- The TEC file is a grid, not one record per receiver, so the data-loss test treats a cell as lost when "
         f"every receiver within {VIEW:.0f} km of it is removed, as the benchmark does.\n"
-        "- One storm day, two regions. Results for other days are not tested.\n\n"
+        "- The app shows 11 May 2024 only. The validation check repeats the benchmark every 3 hours of that day and of "
+        "a quiet day (27 Dec 2024): new receivers lower the error on average at 30 (farthest point) and 31 (greedy) of "
+        "32 times. Greedy's edge over farthest point is consistent but small (median 0.02 TECU).\n"
+        "- At the anomaly crests over India the 2σ band holds 87–91% of held-out truth instead of 95%: the errors there "
+        "are heavier-tailed than the model assumes.\n\n"
         "Full provenance, checksums, method and limitations are in the repository README.")

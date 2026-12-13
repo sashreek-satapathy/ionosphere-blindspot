@@ -1,0 +1,22 @@
+validation_check 2026-12-13 14:49 UTC, parts [1, 2, 3, 4], 9 workers
+  1 footprint: 40/60 case-seeds, 61 s
+  1 footprint: 60/60 case-seeds, 69 s
+  2 sweep: 40/640 case-seeds, 65 s
+  2 sweep: 80/640 case-seeds, 94 s
+  2 sweep: 120/640 case-seeds, 197 s
+  2 sweep: 160/640 case-seeds, 270 s
+  2 sweep: 200/640 case-seeds, 278 s
+  2 sweep: 240/640 case-seeds, 282 s
+  2 sweep: 280/640 case-seeds, 288 s
+  2 sweep: 320/640 case-seeds, 293 s
+  2 sweep: 360/640 case-seeds, 373 s
+  2 sweep: 400/640 case-seeds, 442 s
+  2 sweep: 440/640 case-seeds, 519 s
+  2 sweep: 480/640 case-seeds, 585 s
+  2 sweep: 520/640 case-seeds, 591 s
+  2 sweep: 560/640 case-seeds, 595 s
+  2 sweep: 600/640 case-seeds, 599 s
+  2 sweep: 640/640 case-seeds, 602 s
+wrote docs/validation in 672 s, 0 failed
+validation_check 2026-12-13 15:01 UTC, parts [4], 9 workers
+wrote docs/validation in 672 s, 0 failed

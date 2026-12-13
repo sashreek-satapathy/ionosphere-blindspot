@@ -21,6 +21,7 @@ Writes docs/figures/uncertainty-check-11may2024.png and prints a summary.
 """
 import sys
 import warnings
+from datetime import datetime, timezone
 from pathlib import Path
 
 import h5py
@@ -41,6 +42,7 @@ from physics_check import DTEC_LARGE, SPIKE_NEIGHBOUR, dip_latitude  # noqa: E40
 from placement import candidate_cells, haversine_km  # noqa: E402
 
 TEC_FILE = ROOT / "data/raw/gps240511g.003.hdf5"
+DAY = datetime(2024, 5, 11, tzinfo=timezone.utc)  # the UTC day in TEC_FILE (splits.load_cell_split checks it)
 SITE_FILE = ROOT / "data/raw/site_20240511.002.h5"
 OUT = ROOT / "docs/figures/uncertainty-check-11may2024.png"
 CASES = [  # name, region, 5-min step on 11 May 2024

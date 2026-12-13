@@ -14,7 +14,8 @@ ionosphere-blindspot/
 ├── data/
 │   ├── raw/                 Madrigal files (not committed; see README Data)
 │   ├── candidate_cells.csv  land and island cells where a receiver can go
-│   └── SHA256SUMS           checksums of the three raw files (cd data && shasum -a 256 -c SHA256SUMS)
+│   ├── SHA256SUMS           checksums of the three raw files (cd data && shasum -a 256 -c SHA256SUMS)
+│   └── SHA256SUMS-quiet-day checksums of the two 27 Dec 2024 files used only by the validation check
 ├── docs/
 │   ├── architecture.md
 │   ├── methodology.md
@@ -22,9 +23,11 @@ ionosphere-blindspot/
 │   ├── benchmark/           committed copy of the latest benchmark run
 │   ├── audit/               leakage, failure cases, calibration by magnetic latitude (scripts/audit_check.py)
 │   ├── robustness/          every hour, the app across settings, fresh seeds (scripts/robustness_check.py)
+│   ├── validation/          footprints, every 3 h of a storm and a quiet day, paired tests, calibration (scripts/validation_check.py)
+│   ├── demo-script.md       shot list and narration for the 2-minute video
 │   └── figures/
 ├── results/                 benchmark runs, results/<run_id>/ (not committed)
-├── scripts/                 data and physics checks, figure scripts, audit, robustness, run comparison
+├── scripts/                 data and physics checks, figure scripts, audit, robustness, validation, run comparison
 ├── tests/
 ├── app.py
 ├── benchmark.py

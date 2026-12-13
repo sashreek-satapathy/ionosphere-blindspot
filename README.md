@@ -3,9 +3,13 @@
 > Blind Spot Hackathon 2026 · Kickoff phrase: **"After the headlines."** Build for a problem that left the news but never got solved. Your project has to connect to it.
 > Research prototype — not for navigation, aviation or safety use.
 
-**Event studied: the 10–11 May 2024 geomagnetic superstorm ("Gannon" storm). Main data day: 11 May 2024.** Not December 2024.
+**Event studied: the 10–11 May 2024 geomagnetic superstorm ("Gannon" storm). Main data day: 11 May 2024.** A geomagnetically quiet day, 27 Dec 2024, is used only as a comparison in the validation check.
 
 **Problem (one sentence):** Low-latitude GNSS coverage is sparse in places where storm-time ionospheric structure matters; this prototype tests, on one real storm day, how to map that uncertainty and compare candidate receiver placements.
+
+**What this adds (one sentence):** a data-denial test on a real storm day: we remove real receivers from Brazil's dense network, let each placement policy add new ones, and score how much of the lost map accuracy each wins back on cells no receiver revealed, so the policy suggested for India, where the network is thin, has first been checked against real data.
+
+**The gap, in India:** on 11 May 2024 the Madrigal receiver list has **13 receivers inside the India box** (lat 0–35°, lon 65–100°) and 220 inside the Brazil box. India is the application; Brazil is the test bench where the method can be checked.
 
 **How it connects to the kickoff phrase:** The May 2024 superstorm made headlines when GPS guidance failed on farms mid-planting, then the news moved on with no fix in place. We find the ionospheric blind spots that storm exposed, in real data over Brazil (test bench) and India (application), and show where new receivers would close them. Sources for the storm, the farm failures and what followed are under *References: The headline*.
 
@@ -58,32 +62,36 @@ This project makes that distinction visible. We use measured TEC over Brazil, wh
 
 ## 2. Who else is working on it?
 
-These products and models address ionospheric mapping, assimilation, or scintillation. They are context and prior work, not direct competitors to a small, event-specific receiver-placement experiment.
+The closest prior work chooses where GNSS stations should go; the products after it map the ionosphere from the stations that exist. They are context and prior work, not direct competitors to a small, event-specific receiver-placement experiment.
 
 | Work | What it already does | What we test alongside it |
 |---|---|---|
+| [Wang, Huang and Fang 2022](https://doi.org/10.1029/2020SW002675), *Space Weather* | Selects ground GNSS stations for global ionosphere maps by their information content. | Adding receivers at 1° in two low-latitude regions, with each choice scored on real data held out after real receivers are removed. |
+| [Dashora and Harsha 2022](https://doi.org/10.1029/2022RS007548), *Radio Science* | Designs a GNSS receiver network for space-weather studies over India with unsupervised machine learning. | Where to add receivers to the existing network over India, with the placement rules first tested in Brazil against storm-day data. |
 | [NASA CCMC ITMAP](https://ccmc.gsfc.nasa.gov/tools/ITMAP/) | Provides an interactive view of ionospheric model and data products. | A reproducible holdout test of sparse observations and candidate receiver additions for one storm day. |
 | [JPL GIM / GAIM](https://www.jpl.nasa.gov/go/iono/) | Produces global ionospheric maps and model-based estimates. | How uncertainty and coverage vary across two selected low-latitude regions, with receiver-loss tests. |
 | [IGS ionosphere products](https://igs.org/products/) | Provides global ionosphere products derived from GNSS observations for geodetic use. | A comparison of placement policies using held-out 4° blocks kept out of training and placement selection. |
 | [USU-GAIM](https://ccmc.gsfc.nasa.gov/models/USU-GAIM~2.4.3/) | Assimilates observations into a physics-based global assimilation model. | A lightweight Gaussian-process reconstruction and explicitly bounded counterfactual placement experiment. |
 | [WBMOD](https://ccmc.gsfc.nasa.gov/models/WBMOD~17/) | Models scintillation effects associated with ionospheric irregularities. | TEC observability and receiver placement; this project does not claim to model scintillation or replace WBMOD. |
 
+**Why these do not answer our question.** Global ionospheric maps are built from the receivers that already exist. The IGS maps, for example, are given on a 2.5° × 5° grid (Hernández-Pajares et al. 2009), coarser than the 1° Madrigal cells used here, so the steep gradients around the anomaly crests are smoothed. A map, even one with an error estimate, says how well TEC is known where receivers already are. It does not say where one more receiver would reduce the error most, or whether that choice beats a simpler rule. That needs a counterfactual test: remove or add receivers and score the map on data held out from it. That test is what this project runs, for two low-latitude regions on a storm day and, in the validation check, on a quiet day.
+
 ## 3. Why is 24 hours enough?
 
 The goal is a focused prototype, not a global operational service. The study is deliberately bounded to one public storm-day dataset, two regions, three representative time snapshots in the reported benchmark, and four placement policies. The processing, model, tests, benchmark runner, checksums, and app are in this repository; the raw files are obtainable from Madrigal or the linked team mirror.
 
-The benchmark is 1,920 runs (3 snapshots × 4 removal levels × 2 budgets × 4 policies × 20 seeds) and takes about seven minutes on a laptop. That makes a full rerun practical within a hackathon day once the raw files are available. The limited time is not evidence that the scientific question is fully settled: the limitations below describe the event, spatial resolution, model calibration, and idealized receiver-footprint assumptions.
+The benchmark is 1,920 runs (3 snapshots × 4 removal levels × 2 budgets × 4 policies × 20 seeds) and takes about seven minutes on a laptop. The validation check adds 4,240 runs (1,680 for 7 receiver footprints on the benchmark snapshots, 2,560 at every 3 hours of the storm day and of a quiet day) in about 10 minutes on 10 cores. That makes a full rerun practical within a hackathon day once the raw files are available. The limited time is not evidence that the scientific question is fully settled: the limitations below describe the event, spatial resolution, model calibration, and idealized receiver-footprint assumptions.
 
 ## Demo
 
-- Video: not yet recorded; see [issue #41](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues/41).
+- Video: not yet recorded; see [issue #41](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues/41). Shot list and narration: [docs/demo-script.md](docs/demo-script.md).
 - Live app: run locally with `streamlit run app.py` (needs the raw files in `data/raw/`, see Data and provenance).
 
-What the app shows, for Brazil or India at any 5-minute step on 11 May 2024:
+What the app shows, for India (it opens there) or Brazil at any 5-minute step on 11 May 2024:
 - **Map:** four layers from the Gaussian process fitted at that step: VTEC estimate, uncertainty (reducible std), coverage (measured now) and blind-spot score, with receivers, the region box and the dip equator.
 - **New receivers:** numbered stars for each placement policy and budget k (1–10), picked from land and island cells only, with a dotted circle for what each one sees (536 km), and the uncertainty before and after adding them.
 - **Data-loss test:** removes 25–75% of the receivers inside the box, with the same rule as the benchmark: a cell's data is lost when every receiver within 536 km of it is removed. It refits, scores the map on the lost cells (MAE, RMSE, share of truth within 1σ and 2σ) and places new receivers around the receivers that remain.
-- **Benchmark:** uncertainty after adding k receivers for every policy (random over 20 seeds), with a before/after scorecard. The measured-error benchmark (#32) appears there once a run saves `results/<run_id>/metrics.csv`.
+- **Benchmark:** uncertainty after adding k receivers for every policy (random over 20 seeds), with a before/after scorecard; the measured-error benchmark (from `results/<run_id>/` or the committed copy in `docs/benchmark/`); and whether new receivers still help at every 3 hours of the storm day and of a quiet day (from `docs/validation/`).
 
 ## Quick start
 
@@ -95,6 +103,7 @@ pip install -r requirements.txt                          # or requirements-lock.
 python scripts/data_check.py                              # checks the raw data, draws the data-check figure
 python benchmark.py                                     # reproduces the benchmark (about 7 minutes, writes results/<run_id>/)
 python scripts/benchmark_figure.py                      # benchmark figure and the tracked copy in docs/benchmark/
+python scripts/validation_check.py                      # footprint, other times, quiet day, paired tests, calibration (about 10 minutes; needs the two quiet-day files too)
 streamlit run app.py                                    # opens the app
 ```
 
@@ -109,6 +118,15 @@ All data is real, public and from one day: **11 May 2024**, during the 10–11 M
 | `roti_132_2024.h5` | Madrigal ROTI (rate of TEC index) per receiver–satellite pierce point, from 30 s TEC. Units TECU/s; we multiply by 60 | 651 MB | Where irregularities (likely plasma bubbles) disturbed GNSS |
 
 Regions: **Brazil** (lat −35° to +12°, lon −75° to −30°) is the test bench, because it has enough receivers to hold data out and check predictions. **India** (lat 0° to 35°, lon 65° to 100°) is the application, where public coverage is thinnest.
+
+**Quiet-day comparison (validation check only):** 27 Dec 2024, when Kp stayed at or below 1.3 all day (GFZ; Matzka et al. 2021), against Kp 9 on 11 May 2024. It is used only by `scripts/validation_check.py`, not by the app or the reported benchmark. Get it from Madrigal the same way (2024 → December → 27):
+
+| File | What it is | Size | SHA-256 |
+|---|---|---|---|
+| `gps241227g.002.hdf5` | Madrigal GNSS TEC, 1° × 1° × 5 min, 27 Dec 2024 | 145 MB | `7c2861bbd29517f1c0362b531fd57ff5588fa932043af5450d2a5cec76059b0b` |
+| `site_20241227.001.h5` | Madrigal list of receivers used that day | 0.1 MB | `7d400e981a474f16be54283804e35b241097fd9dfd4442b14517da7b5e778b27` |
+
+Check them with `(cd data && shasum -a 256 -c SHA256SUMS-quiet-day)`. These two files are not on the team mirror.
 
 **Get the data:** Madrigal → World-wide GNSS Receiver Network → 2024 → May → 11 → *World-wide TEC from GPS/GLONASS: 2024-05-11*. Madrigal first asks for a name, email and affiliation (no password; kept as a browser cookie). Or download all three from the team mirror: **[Google Drive folder with the raw files](https://drive.google.com/drive/folders/1g-Ub9JXVrjwF3DM3cIOUgIESdY-LfFmK?usp=sharing)**. Madrigal is the original source; the mirror only saves time.
 
@@ -125,6 +143,8 @@ Save the three files in `data/raw/` and check them with `cd data && shasum -a 25
 - Anthea Coster, MIT/Haystack Observatory. (2024) Data from the CEDAR Madrigal database. Available from https://w3id.org/cedar?experiment_list=experiments4/2024/gps/11may24&file_list=gps240511g.003.hdf5
 - Anthea Coster, MIT/Haystack Observatory. (2024) Data from the CEDAR Madrigal database. Available from https://w3id.org/cedar?experiment_list=experiments4/2024/gps/11may24&file_list=site_20240511.002.h5
 - Anthea Coster, MIT/Haystack Observatory. (2024) Data from the CEDAR Madrigal database. Available from https://w3id.org/cedar?experiment_list=experiments4/2024/gps/11may24&file_list=roti_132_2024.h5
+- Anthea Coster, MIT/Haystack Observatory. (2024) Data from the CEDAR Madrigal database. Available from https://w3id.org/cedar?experiment_list=experiments4/2024/gps/27dec24&file_list=gps241227g.002.hdf5
+- Anthea Coster, MIT/Haystack Observatory. (2024) Data from the CEDAR Madrigal database. Available from https://w3id.org/cedar?experiment_list=experiments4/2024/gps/27dec24&file_list=site_20241227.001.h5
 
 **Land and islands for candidate sites:** `data/candidate_cells.csv` (committed) marks which 1° cells can host a new receiver. Land comes from Natural Earth 1:110m Admin 0 countries (public domain, https://www.naturalearthdata.com/), read from the copy bundled with the `pyogrio` package. Islands too small for that scale (Fernando de Noronha, Lakshadweep, Andaman and Nicobar, Maldives and others) are listed by hand in `scripts/make_candidate_cells.py`, which rebuilds the file (`pip install geopandas pyogrio` first; only that script needs them).
 
@@ -230,9 +250,10 @@ What this shows, and what it does not:
   (95% intervals exclude zero); random's interval includes zero in Brazil at night and in India.
 - Greedy beats random clearly in Brazil by day (−0.03 ± 0.02 TECU) and in India (−0.17 ± 0.13 TECU); in Brazil at night
   the interval includes zero (−0.10 ± 0.14 TECU).
-- Greedy versus farthest point is not settled: greedy is 0.01–0.06 TECU better at 75% removal and wins in 55–65% of
-  seeds, but no interval excludes zero. With 5 receivers its lead is clear only in Brazil by day at 0–50% removal (about
-  −0.04 ± 0.03 TECU, better in 80–90% of seeds).
+- Greedy versus farthest point: greedy is 0.01–0.06 TECU better at 75% removal and wins in 55–65% of seeds, but no
+  interval excludes zero. Paired Wilcoxon tests with Holm correction (validation check below) find greedy significantly
+  better in 3 of 24 benchmark settings (Brazil by day, 10 receivers, 0–50% removal, about −0.04 TECU) and significantly
+  worse in none.
 - The effects are small: with 5 new receivers, up to 0.25 TECU on errors of 2–5 TECU (up to 0.29 TECU with 10). With all
   receivers kept (0% removal) and 5 new receivers, only the Brazil-by-day gains (random and greedy) clear their intervals.
 - With 10 new receivers, greedy still has the lowest error at 75% removal in all three cases (wins back 144–163%, farthest
@@ -243,15 +264,46 @@ What this shows, and what it does not:
 - On 20 fresh seeds (20–39) that the reported run never used, every policy again beats placing nothing at 75% removal with 5 new receivers (all 95% intervals exclude zero), and greedy again has the lowest error, although in Brazil by day only by 0.001 TECU. Random's gain is not stable across seed sets: it wins back 100% in Brazil at night on the fresh seeds (50% on seeds 0–19), and its intervals exclude zero there and in India. So the gap between random and the other two policies is smaller than the table above suggests. Details: [docs/robustness/summary.md](docs/robustness/summary.md) (`scripts/robustness_check.py`), which also runs the model at every hour of the day and the app across its settings, without errors.
 - Best on average is not safest in the bad cases (the mean-versus-tail question and the restart check follow Satapathy 2026). Over 40 seeds, the worst 20% of seeds (CVaR at 20%) on the Brazil storm night lose 0.21 TECU with greedy (single worst seed +0.57) against 0.11 with farthest point and 0.15 with random; in India greedy and farthest point are similar (+0.05 and +0.06) and random is worst (+0.12). Refitting every kernel with 10 optimizer restarts instead of 2 (seeds 0–9) finds the same optimum in all 30 fits and leaves every benchmark number unchanged; in 4 of those 10 India fits the east–west length scale sits at its 2000 km upper bound. Details: [docs/robustness/summary.md](docs/robustness/summary.md).
 - Reproduced on a second machine: a fresh Linux runner (GitHub Actions, `.github/workflows/clean-clone.yml`) downloaded the data from the mirror, matched the checksums, passed all tests and reran the full benchmark. All 1920 runs match this run to within 1e-6 TECU, with the same 10,800 site picks and an identical table above ([run 49116692663](https://github.com/sashreek-satapathy/ionosphere-blindspot/actions/runs/49116692663); `scripts/compare_runs.py`).
-- One storm day, three snapshots, two regions; each new receiver is assumed to see every cell within 536 km.
+- The table above is one storm day, three snapshots and two regions, with each new receiver seeing every cell within
+  536 km. The validation check below widens all three.
+
+### Validation beyond the reported benchmark
+
+_`scripts/validation_check.py`: 4,240 runs in 672 s on 10 cores, 0 failures. 75% of the receivers inside the box removed,
+5 new receivers, seeds 0–19. Every table is in [docs/validation/summary.md](docs/validation/summary.md)._
+
+- **Receiver footprint.** A real receiver gets one pierce point per satellite in view, not every cell within 536 km. With
+  the planners unchanged, we let the new receivers reveal less. The direction of the result holds; its size does not.
+  If they reveal only 10% of the cells within 536 km, every policy still lowers the error on average in all three cases,
+  but farthest point and greedy win back 23–50% of the lost error instead of 85–135%, and only farthest point in Brazil by
+  day stays significant after correction. With a 274 km radius (50° elevation cutoff) they win back 39–96%; with 782 km
+  (20°), 104–173%. The won-back numbers in the table above are an upper end.
+- **Other times and a quiet day.** Every 3 hours of the storm day (Kp 9) and of 27 Dec 2024 (Kp at most 1.3), in both
+  regions: farthest point lowers the error on average at 30 of 32 times and greedy at 31, significantly at 12 each
+  after correction (at many times losing the receivers cost under 0.05 TECU, so there was little to win back). Greedy has
+  the lowest error at 20 of 32 times. The gain is not storm-specific: the largest are on the storm day in India in the
+  afternoon (farthest point −0.69 TECU at 12:00 UTC) and on the quiet day in India in the afternoon (greedy −0.59 TECU)
+  and Brazil in the evening (greedy −0.53 TECU).
+- **Is greedy worth its cost?** Over the 32 conditions as units, greedy's error is below farthest point's in 23, by a
+  median of 0.02 TECU (Wilcoxon signed-rank test over conditions, p = 0.003): a consistent but small edge, significant
+  within a single condition only once. It takes 1.2 s to choose 5 sites against 0.007 s for farthest point. For a planner,
+  farthest point does nearly as well for almost no cost; greedy is worth it only when its small extra gain matters. The
+  app defaults to farthest point.
+- **Over-confidence near the equatorial anomaly.** Pooled over each day, 1σ coverage is near nominal at the anomaly
+  crests (5–20° dip latitude) in India (63–68%) and too cautious in Brazil (75%). The clearer problem is the tails: at the
+  India crests, 2σ holds 87–91% of the held-out truth instead of 95%, on the storm day and the quiet day alike. Rescaling
+  σ on the tuning cells, one factor per band, brings 1σ at the crests to 65–68% but leaves 2σ there at 86–90%. The
+  errors are heavier-tailed than a Gaussian, so no single scale fixes both. 1σ coverage at the crests falls below 60% at
+  3 of the 32 times, all in India. It is not a storm effect: the quiet day is slightly worse than the storm day there.
 
 ## Limitations
 
 - Not S4 / σφ; TEC-related observability only (ROTI as a proxy if used).
 - Region- and event-specific; not a global or real-time product.
-- The Gaussian process assumes VTEC is equally smooth everywhere; near the equatorial anomaly its uncertainty is too small (uncertainty check above).
+- The Gaussian process assumes VTEC is equally smooth everywhere and its errors are Gaussian. At the anomaly crests over India its 2σ band holds 87–91% of held-out truth instead of 95%, and rescaling σ fixes 1σ but not 2σ: the errors are heavier-tailed than the model assumes (validation check). A heavier-tailed likelihood, or a kernel whose smoothness changes with dip latitude, is the next step.
 - Structure smaller than a 1° cell (4.9 TECU on the storm night) cannot be reconstructed or removed by any receiver placement at this resolution.
-- A new receiver is assumed to measure every 1° cell within 536 km (30° elevation cutoff at the 350 km shell) in every 5-minute step. A real receiver sees one pierce point per visible satellite, so this is optimistic; counting only the receiver's own cell would be the pessimistic case. Cells seen by two new receivers count once.
+- A new receiver is assumed to measure every 1° cell within 536 km (30° elevation cutoff at the 350 km shell) in every 5-minute step. A real receiver sees one pierce point per visible satellite, so this is optimistic; counting only the receiver's own cell would be the pessimistic case. Cells seen by two new receivers count once. The validation check measures the effect: if a new receiver reveals only 10% of those cells, farthest point and greedy win back 23–50% of the lost error instead of 85–135%.
+- Two days (one storm, one quiet) and two regions. The quiet day is in December and the storm in May, so differences between them mix storm effects with season.
 
 ## Team
 
@@ -286,12 +338,13 @@ We are all tech leads: everyone codes and reviews. Science is led by Sashreek an
 - Comparison of intense Solar Cycle 25 storms, *Annales Geophysicae* (2026): https://angeo.copernicus.org/articles/44/489/2026/
 
 **Who else works on this (prior work we build on)**
-- Wang et al. 2022, "Ground GNSS Station Selection to Generate the Global Ionosphere Maps Using the Information Content", *Space Weather*: https://agupubs.onlinelibrary.wiley.com/doi/full/10.1029/2020SW002675
-- Dashora et al. 2022, "Designing an Optimal GNSS Receiver Network for Space Weather Studies Using Unsupervised Machine Learning Algorithm", *Radio Science* (Indian region): https://agupubs.onlinelibrary.wiley.com/doi/10.1029/2022RS007548
+- Wang, Huang and Fang (2022), "Ground GNSS Station Selection to Generate the Global Ionosphere Maps Using the Information Content", *Space Weather* 20(1), e2020SW002675: https://doi.org/10.1029/2020SW002675
+- Dashora and Harsha (2022), "Designing an Optimal GNSS Receiver Network for Space Weather Studies Using Unsupervised Machine Learning Algorithm", *Radio Science* 57(12), e2022RS007548 (Indian region): https://doi.org/10.1029/2022RS007548
 - Gaussian-process TEC maps from sparse stations, *Acta Geodaetica et Geophysica*: https://link.springer.com/article/10.1007/s40328-021-00368-y
 - Near-real-time VTEC maps for Latin America (INPE TECMAP): https://arxiv.org/pdf/1909.05213
 - VTEC estimates with uncertainty: https://arxiv.org/html/2503.06144v1
 - Sensor placement with greedy variance reduction (environmental data): https://arxiv.org/pdf/2211.10381 · generic GP placement tools `sgp-tools`: https://github.com/itskalvik/sgp-tools
+- Hernández-Pajares, M., Juan, J. M., Sanz, J., Orus, R., Garcia-Rigo, A., Feltens, J. et al. (2009), "The IGS VTEC maps: a reliable source of ionospheric information since 1998", *Journal of Geodesy* 83, 263–275. https://doi.org/10.1007/s00190-008-0266-1 (grid of the IGS global maps)
 - Operational map products for context: NASA CCMC ITMAP https://ccmc.gsfc.nasa.gov/tools/ITMAP/ · JPL GIM/GAIM https://www.jpl.nasa.gov/go/iono/ · IGS products https://igs.org/products/ · USU-GAIM https://ccmc.gsfc.nasa.gov/models/USU-GAIM~2.4.3/ · WBMOD https://ccmc.gsfc.nasa.gov/models/WBMOD~17/
 
 **Physics and thresholds**
@@ -302,7 +355,7 @@ We are all tech leads: everyone codes and reviews. Science is led by Sashreek an
 - Madrigal GNSS TEC product: https://www.haystack.mit.edu/geospace/geospace-projects/using-gnss-to-measure-ionospheric-tec
 - Brazilian GNSS network RBMC (IBGE): https://www.ibge.gov.br/en/geosciences/geodetic-positioning/geodetic-networks/20079-brazilian-network-for-continuous-monitoring-gnss-systems.html
 - Geomagnetic indices (Kp, Ap, F10.7): GFZ Potsdam, https://kp.gfz.de/
-- Matzka, J., Stolle, C., Yamazaki, Y., Bronkalla, O. and Morschhauser, A. (2021), "The geomagnetic Kp index and derived indices of geomagnetic activity", *Space Weather* 19(5), e2020SW002641. https://doi.org/10.1029/2020SW002641 (the Kp values in the physics check)
+- Matzka, J., Stolle, C., Yamazaki, Y., Bronkalla, O. and Morschhauser, A. (2021), "The geomagnetic Kp index and derived indices of geomagnetic activity", *Space Weather* 19(5), e2020SW002641. https://doi.org/10.1029/2020SW002641 (the Kp values in the physics check and the choice of the quiet day, 27 Dec 2024)
 - Rideout, W. and Coster, A. (2006), "Automated GPS processing for global total electron content data", *GPS Solutions* 10, 219–228. https://doi.org/10.1007/s10291-006-0029-5 (the Madrigal TEC product and its 350 km shell)
 - Pi, X., Mannucci, A. J., Lindqwister, U. J. and Ho, C. M. (1997), "Monitoring of global ionospheric irregularities using the worldwide GPS network", *Geophysical Research Letters* 24(18), 2283–2286. https://doi.org/10.1029/97GL02273 (ROTI)
 - IGRF-14, the International Geomagnetic Reference Field (IAGA Working Group V-MOD), coefficients read with `ppigrf`: https://www.ncei.noaa.gov/products/international-geomagnetic-reference-field (dip equator and dip latitude)
@@ -317,6 +370,10 @@ We are all tech leads: everyone codes and reviews. Science is led by Sashreek an
 **Evaluation**
 - Rockafellar, R. T. and Uryasev, S. (2000), "Optimization of conditional value-at-risk", *Journal of Risk* 2(3), 21–41. https://doi.org/10.21314/JOR.2000.038 (CVaR: the worst-20%-of-seeds measure in docs/robustness/)
 - Satapathy, S. (2026). When does tail-risk optimization change a quantum gate? An equivalence boundary for mean and CVaR control. Zenodo. https://doi.org/10.5281/zenodo.23381379 (Source of two robustness checks in docs/robustness/: judging each placement policy by its worst seeds as well as its average, and testing whether the optimizer's restart budget drives the results.)
+
+- Wilcoxon, F. (1945), "Individual comparisons by ranking methods", *Biometrics Bulletin* 1(6), 80–83. https://doi.org/10.2307/3001968 (signed-rank test for the paired policy comparisons, validation check)
+- Holm, S. (1979), "A simple sequentially rejective multiple test procedure", *Scandinavian Journal of Statistics* 6(2), 65–70. https://www.jstor.org/stable/4615733 (correction for testing many conditions at once)
+- Efron, B. (1979), "Bootstrap methods: another look at the jackknife", *The Annals of Statistics* 7(1), 1–26. https://doi.org/10.1214/aos/1176344552 (bootstrap intervals of the paired differences)
 
 **Software**
 - Harris, C. R. et al. (2020), "Array programming with NumPy", *Nature* 585, 357–362. https://doi.org/10.1038/s41586-020-2649-2

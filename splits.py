@@ -10,7 +10,6 @@ Fit on train, choose sites from pool, and score on final_test only after
 selection. With receiver-linked data, apply mask_stations to the in-box
 training observations instead of masking cells.
 """
-from datetime import datetime, timezone
 from numbers import Integral
 
 import numpy as np
@@ -113,7 +112,7 @@ def load_cell_split(region, step, seed, removal):
     pad = ref.PAD_DEG
     with h5py.File(ref.TEC_FILE, "r") as f:
         g = f["Data/Array Layout"]
-        start = datetime(2024, 5, 11, tzinfo=timezone.utc).timestamp()
+        start = ref.DAY.timestamp()  # 11 May 2024 unless a check points TEC_FILE at another day
         if g["timestamps"][step] != start + 300 * int(step):
             raise ValueError("Unexpected timestamp in Madrigal file")
         ys, xs = g["gdlat"][:], g["glon"][:]
