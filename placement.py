@@ -24,6 +24,22 @@ import pandas as pd
 
 EARTH_RADIUS_KM = 6371.0
 CANDIDATE_FILE = Path(__file__).resolve().parent / "data" / "candidate_cells.csv"
+SHELL_KM = 350.0        # thin-shell height of the Madrigal TEC product
+VIEW_ELEV_DEG = 30.0    # assumed elevation cutoff for a new receiver
+
+
+def view_radius_km(elev_deg: float = VIEW_ELEV_DEG, shell_km: float = SHELL_KM) -> float:
+    """Ground distance from a receiver to its farthest pierce point at the shell height.
+
+    A satellite seen at elevation e pierces the shell at Earth-central angle
+    psi = 90 deg - e - asin(R cos(e) / (R + h)) from the receiver. 30 deg at 350 km gives 536 km.
+    """
+    e = np.radians(elev_deg)
+    zenith_at_shell = np.arcsin(EARTH_RADIUS_KM * np.cos(e) / (EARTH_RADIUS_KM + shell_km))
+    return float(EARTH_RADIUS_KM * (np.pi / 2 - e - zenith_at_shell))
+
+
+VIEW_KM = view_radius_km()
 
 
 def haversine_km(lat1, lon1, lat2, lon2):
@@ -92,11 +108,12 @@ def farthest_point_sites(candidates: pd.DataFrame, existing: pd.DataFrame, k: in
 class GridPosterior:
     """Model uncertainty on a 1 deg grid, and how much it drops when receivers are added.
 
-    Built once from a fitted model.GPR. A new receiver at a grid cell is treated as one more
-    observation there, with the fitted noise. GP variance does not depend on the measured
-    values, so no refit is needed: the posterior covariance gets a rank-k update. The kernel
-    amplitude is held at its fitted value in TECU. Results are reducible std in TECU (the part
-    above the noise floor), the same quantity as model.GPR.reducible_std.
+    Built once from a fitted model.GPR. A new receiver measures every grid cell within its view
+    (`footprint`, VIEW_KM = 536 km): each such cell gets one more observation with the fitted noise.
+    Cells seen by two new receivers count once. GP variance does not depend on the measured values,
+    so no refit is needed: the posterior covariance gets a low-rank update. The kernel amplitude is
+    held at its fitted value in TECU. Results are reducible std in TECU (the part above the noise
+    floor), the same quantity as model.GPR.reducible_std.
     """
 
     def __init__(self, model, lat, lon):
@@ -112,6 +129,19 @@ class GridPosterior:
         v = solve_triangular(gp.L_, signal(gp.X_train_, grid_km), lower=True)
         self.cov = (signal(grid_km) - v.T @ v) * scale
         self.noise_var = float(gp.kernel_.k2.noise_level) * scale
+        self.flat_lat, self.flat_lon = LAT.ravel(), LON.ravel()
+
+    def footprint(self, lat, lon, radius_km: float = VIEW_KM) -> np.ndarray:
+        """Flat indices of the grid cells within radius_km of any of the given receivers (no repeats)."""
+        lat, lon = np.atleast_1d(np.asarray(lat, dtype=float)), np.atleast_1d(np.asarray(lon, dtype=float))
+        if not lat.size:
+            return np.array([], dtype=int)
+        d = haversine_km(self.flat_lat[:, None], self.flat_lon[:, None], lat[None, :], lon[None, :])
+        return np.flatnonzero((d <= radius_km).any(axis=1))
+
+    def after_receivers(self, lat, lon, radius_km: float = VIEW_KM) -> np.ndarray:
+        """Reducible std (TECU) on the grid after adding receivers at (lat, lon), each seeing radius_km."""
+        return self.reducible_std(self.footprint(lat, lon, radius_km))
 
     def cell_index(self, lat, lon) -> np.ndarray:
         """Flat grid index of each (lat, lon) cell centre. Raises if a point is off the grid."""
