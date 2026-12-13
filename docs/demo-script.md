@@ -1,6 +1,6 @@
 # Demo video script, Team TerraTrace (judges stop at 2:00)
 
-Four speakers, about 270 words in all: at a calm pace that is 1:50. The app is on screen the whole time; each part
+Four speakers, about 275 words in all: at a calm pace that is 1:57. The app is on screen the whole time; each part
 says what to show. Every number said is on screen or in the README.
 
 ## Before recording
@@ -29,7 +29,7 @@ India. Logan."
 Over India the uncertainty is highest far from receivers and near the equatorial anomaly, where storms disturb GNSS
 most. These are the blind spots. Prithwijit."
 
-## 3. Prithwijit: the test (0:55–1:25)
+## 3. Prithwijit: the test (0:55–1:27)
 
 *Screen: Region **Brazil**, slide **Receivers lost inside the box** to **75%**; then the **Benchmark** tab charts.*
 
@@ -38,12 +38,12 @@ the data they took with them. Then each placement rule adds five receivers, and 
 receiver revealed: 1,920 runs, reproduced on a second machine. Spreading receivers out, or placing them by
 uncertainty, wins back most of the lost accuracy; random placement wins back less. Rudra."
 
-## 4. Rudra: the answer (1:25–1:50)
+## 4. Rudra: the answer (1:27–1:57)
 
 *Screen: Benchmark tab, the chart "Does it hold at other times, and on a quiet day?"; then back to **India**, tick
 **Map uncertainty after adding them**, scroll to *Suggested sites*.*
 
-"It holds at 30 of 32 times across the storm day and a quiet day. The uncertainty-based rule is only slightly better
+"It holds at 30 of 32 times across the storm day and a quiet day. If a new receiver sees fewer cells than we assume, it still helps, but less. The uncertainty-based rule is only slightly better
 than simple spacing, and we say so. For India, here are the first five sites, and the uncertainty they remove.
 That's Ionosphere Blindspot: after the headlines, a tested answer to where the next receiver should go. Thanks for
 watching."
