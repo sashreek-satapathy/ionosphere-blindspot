@@ -316,7 +316,7 @@ We are all tech leads: everyone codes and reviews. Science is led by Sashreek an
 
 **Evaluation**
 - Rockafellar, R. T. and Uryasev, S. (2000), "Optimization of conditional value-at-risk", *Journal of Risk* 2(3), 21–41. https://doi.org/10.21314/JOR.2000.038 (CVaR: the worst-20%-of-seeds measure in docs/robustness/)
-- Satapathy, S. (2026), "When does tail-risk optimization change a quantum gate? An equivalence boundary for mean and CVaR control", unpublished manuscript, 27 September 2026. (Source of two robustness checks in docs/robustness/: judging each placement policy by its worst seeds as well as its average, and testing whether the optimizer's restart budget drives the results.)
+- Satapathy, S. (2026). When does tail-risk optimization change a quantum gate? An equivalence boundary for mean and CVaR control. Zenodo. https://doi.org/10.5281/zenodo.23381379 (Source of two robustness checks in docs/robustness/: judging each placement policy by its worst seeds as well as its average, and testing whether the optimizer's restart budget drives the results.)
 
 **Software**
 - Harris, C. R. et al. (2020), "Array programming with NumPy", *Nature* 585, 357–362. https://doi.org/10.1038/s41586-020-2649-2

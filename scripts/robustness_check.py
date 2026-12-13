@@ -8,8 +8,8 @@ Five checks, each logged to docs/robustness/run.log:
   3. The benchmark on 20 fresh seeds (20-39) that the reported run never used, compared with seeds 0-19.
   4. The worst seeds: the mean of the worst 20% of seeds (CVaR) of each policy's change, not only the average.
   5. Optimizer restarts: every kernel refit with 10 restarts instead of 2 (seeds 0-9); does anything change?
-Checks 4 and 5 follow Satapathy (2026), "When does tail-risk optimization change a quantum gate?" (unpublished
-manuscript): judge a method by its worst outcomes as well as its average, and test whether run-to-run differences
+Checks 4 and 5 follow Satapathy (2026), "When does tail-risk optimization change a quantum gate?", Zenodo,
+https://doi.org/10.5281/zenodo.23381379: judge a method by its worst outcomes as well as its average, and test whether run-to-run differences
 come from the optimizer's restart budget rather than from the methods compared.
 
 Writes docs/robustness/: model_by_hour.csv, app_sweep.csv, fresh_seeds_runs.csv, fresh_seeds_vs_reported.csv,
