@@ -19,10 +19,11 @@ import placement
 import uncertainty
 from model import GPR
 
-RAW = Path("data/raw")
+ROOT = Path(__file__).resolve().parent  # paths work wherever streamlit is started from
+RAW = ROOT / "data/raw"
 TEC_FILE = RAW / "gps240511g.003.hdf5"
 SITE_FILE = RAW / "site_20240511.002.h5"
-RESULTS = Path("results")
+RESULTS = ROOT / "results"
 DAY0 = pd.Timestamp("2024-05-11", tz="UTC")
 BLOCK_DEG = 4             # the data-loss test hides whole 4 x 4 deg blocks, as in the uncertainty check (#24)
 REACH_DEG = 10            # existing receivers count if they are within 10 deg of the box
@@ -33,7 +34,7 @@ POLICY_NAMES = {"none": "No new receivers", "random": "Random", "farthest_point"
 INK, MUTED, BLUE, GREY = mapviz.INK, mapviz.MUTED, mapviz.BLUE, "#b3b3b3"
 # One colour per policy, fixed by identity (same as docs/figures/benchmark-11may2024.png)
 POLICY_COLOURS = {"none": GREY, "random": "#257de0", "farthest_point": "#f47230", "greedy_variance": "#00b894"}
-TRACKED_BENCHMARK = Path("docs/benchmark")  # committed copy of the latest run, for a fresh clone
+TRACKED_BENCHMARK = ROOT / "docs/benchmark"  # committed copy of the latest run, for a fresh clone
 
 st.set_page_config(page_title="Ionosphere Blindspot", layout="wide")
 
@@ -306,7 +307,7 @@ with tab_bench:
     st.subheader("Measured error after losing receivers")
     run = benchmark_run()
     if run is None:
-        st.info("No benchmark run yet. Run `python benchmark.py` (about 3 minutes) and reload.")
+        st.info("No benchmark run yet. Run `python benchmark.py` (about 7 minutes) and reload.")
     else:
         bm = pd.read_csv(run / "metrics.csv")
         kb = min(bm["k"].unique(), key=lambda v: abs(v - k))

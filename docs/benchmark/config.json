@@ -1,8 +1,8 @@
 {
-  "run_id": "20261213T0824Z-9afcf80",
-  "git_commit": "9afcf80",
-  "started_utc": "2026-12-13T08:24:08+00:00",
-  "seconds": 154.8,
+  "run_id": "20261213T0834Z-b6ac04b",
+  "git_commit": "b6ac04b",
+  "started_utc": "2026-12-13T08:34:15+00:00",
+  "seconds": 440.1,
   "cases": [
     {
       "name": "Brazil 00:00 UTC (storm night)",
@@ -34,7 +34,8 @@
   "policies": [
     "none",
     "random",
-    "farthest_point"
+    "farthest_point",
+    "greedy_variance"
   ],
   "view_km": 536.2,
   "view_elevation_deg": 30.0,

@@ -136,7 +136,7 @@ def test_load_roti_rejects_invalid_chunk_size(chunk_size):
         data.load_roti(chunk_size=chunk_size)
 
 
-def test_create_observations_preserves_roti_quality_flags(
+def test_load_roti_preserves_quality_flags(
     tmp_path, monkeypatch
 ):
     monkeypatch.setattr(data, "RAW_DATA_DIR", tmp_path)
@@ -161,7 +161,7 @@ def test_create_observations_preserves_roti_quality_flags(
     with h5py.File(filepath, "w") as file:
         file.create_dataset("Data/Table Layout", data=records)
 
-    observations = data.create_observations()
+    observations = data.load_roti()
 
     assert list(observations.columns) == data.OBSERVATION_COLUMNS
     assert len(observations) == 4
@@ -211,3 +211,81 @@ def test_load_sites(tmp_path, monkeypatch):
 
     assert sites.iloc[1]["station_id"] == "EFGH"
     assert sites.iloc[1]["lon"] == 35.0
+
+
+def _write_roti(path, records):
+    dtype = np.dtype([
+        ("ut1_unix", "f8"),
+        ("gdlat", "f8"),
+        ("glon", "f8"),
+        ("roti", "f8"),
+        ("gps_site", "S4"),
+    ])
+    with h5py.File(path, "w") as file:
+        file.create_dataset(
+            "Data/Table Layout", data=np.array(records, dtype=dtype)
+        )
+
+
+def test_load_roti_reads_one_window_and_region(tmp_path, monkeypatch):
+    monkeypatch.setattr(data, "RAW_DATA_DIR", tmp_path)
+    # Sorted by time like the Madrigal file. India box: lat 0..35, lon 65..100.
+    _write_roti(tmp_path / data.REQUIRED_DATASETS[2], [
+        (0, 10.0, 70.0, 0.01, b"AAAA"),
+        (300, 10.0, 70.0, 0.01, b"BBBB"),
+        (300, 38.0, 70.0, 0.01, b"CCCC"),   # inside the 5 deg margin
+        (300, 10.0, 120.0, 0.01, b"DDDD"),  # outside the box and margin
+        (300, 10.0, 70.0, 0.02, b"EEEE"),
+        (600, 10.0, 70.0, 0.01, b"FFFF"),
+    ])
+
+    roti = data.load_roti(
+        "India",
+        start_time=pd.Timestamp(300, unit="s", tz="UTC"),
+        end_time=pd.Timestamp(600, unit="s", tz="UTC"),
+    )
+
+    assert roti["station_id"].tolist() == ["BBBB", "CCCC", "EEEE"]
+    assert (roti["timestamp"] == pd.Timestamp(300, unit="s", tz="UTC")).all()
+    assert data.load_roti("India", pad_deg=0)["station_id"].tolist() == [
+        "AAAA", "BBBB", "EEEE", "FFFF"
+    ]
+    assert data.load_roti(start_time=pd.Timestamp(900, unit="s", tz="UTC")).empty
+    with pytest.raises(ValueError, match="Unknown region"):
+        data.load_roti("Atlantis")
+    with pytest.raises(ValueError, match="start_time must not be after"):
+        data.load_roti(start_time="2024-05-12", end_time="2024-05-11")
+
+
+REAL = all((data.RAW_DATA_DIR / name).is_file() for name in data.REQUIRED_DATASETS)
+
+
+@pytest.mark.skipif(not REAL, reason="needs the Madrigal files in data/raw/")
+def test_one_real_sample_end_to_end():
+    from uncertainty import load_inputs
+
+    obs = data.create_observations("India", step=186)  # 15:30 UTC
+
+    assert list(obs.columns) == data.OBSERVATION_COLUMNS
+    assert set(obs["observable"]) == {"vtec", "roti"}
+    assert (obs["timestamp"] == pd.Timestamp("2024-05-11 15:30", tz="UTC")).all()
+    assert obs["lat"].between(-5, 40).all() and obs["lon"].between(60, 105).all()
+
+    # The VTEC rows that pass QA are exactly what the model trains on.
+    vtec = obs[(obs["observable"] == "vtec") & (obs["quality_flag"] == 0)]
+    _, _, _, _, ref = load_inputs("India", 186)
+    joined = vtec.merge(ref, on=["lat", "lon"], suffixes=("", "_ref"))
+    assert len(vtec) == len(ref) == len(joined)
+    np.testing.assert_allclose(joined["value"], joined["value_ref"])
+
+
+@pytest.mark.skipif(not REAL, reason="needs the Madrigal files in data/raw/")
+def test_roti_window_matches_a_full_scan():
+    t0 = pd.Timestamp("2024-05-11 15:30", tz="UTC")
+    window = data.load_roti(start_time=t0, end_time=t0 + pd.Timedelta(minutes=5))
+
+    with h5py.File(data.RAW_DATA_DIR / data.REQUIRED_DATASETS[2], "r") as file:
+        times = file["Data/Table Layout"].fields("ut1_unix")[:]
+
+    assert np.all(np.diff(times) >= 0)  # the binary search relies on time order
+    assert len(window) == int(np.sum(times == t0.timestamp()))

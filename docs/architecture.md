@@ -11,22 +11,26 @@ The implementation is organized into top-level modules for data ingestion, prepr
 ```text
 ionosphere-blindspot/
 ├── data/
-│   ├── raw/
-│   └── processed/
+│   ├── raw/                 Madrigal files (not committed; see README Data)
+│   └── candidate_cells.csv  land and island cells where a receiver can go
 ├── docs/
 │   ├── architecture.md
 │   ├── methodology.md
-│   └── method-spec.md
-├── outputs/
-├── scripts/
+│   ├── method-spec.md       canonical method specification
+│   ├── benchmark/           committed copy of the latest benchmark run
+│   └── figures/
+├── results/                 benchmark runs, results/<run_id>/ (not committed)
+├── scripts/                 data and physics checks, figure scripts
 ├── tests/
 ├── app.py
+├── benchmark.py
 ├── data.py
 ├── evaluation.py
 ├── mapviz.py
 ├── model.py
 ├── placement.py
 ├── preprocessing.py
+├── splits.py
 ├── uncertainty.py
 └── requirements.txt
 ```
@@ -35,10 +39,38 @@ ionosphere-blindspot/
 
 ### Data ingestion
 
-`data.py` checks required HDF5 datasets and provides loaders for gridded TEC, receiver locations, and ROTI observations.
+`data.py` checks the three HDF5 files and returns the canonical observations table (station_id, lat, lon,
+timestamp in UTC, observable, value, quality_flag, source). `create_observations(region, step)` gives one
+5-minute sample: gridded VTEC with the #17 QA flags and the ROTI rows from the same 5 minutes, for the region
+plus a 5° margin. `load_sites()` returns receiver IDs and coordinates.
 
 ### Preprocessing
 
-`preprocessing.py` provides array cleaning, longitude normalization, coordinate validation, and coverage-mask utilities.
+`preprocessing.py` provides array cleaning, longitude normalization, coordinate validation, and coverage-mask
+utilities.
 
 ### Reconstruction
+
+`model.py`: `IDW` (baseline) and `GPR` (Constant × Matérn 3/2 + white noise, inputs in km). Both fit one
+snapshot and predict mean and standard deviation (NaN for IDW).
+
+### Uncertainty and blind-spot score
+
+`uncertainty.py` loads a region and step, fits the GPR and returns an xarray Dataset with mean, std, coverage
+and the blind-spot score.
+
+### Placement
+
+`placement.py`: candidate cells, the policies in `POLICIES` (none, random, farthest point, greedy uncertainty
+reduction) behind one `select_sites` entry point, and `GridPosterior`, which updates the GPR uncertainty for
+new receivers without refitting. A new receiver measures every 1° cell within 536 km.
+
+### Benchmark
+
+`splits.py` makes the spatial-block training, tuning and final-test splits. `benchmark.py` removes receivers,
+places new ones with every policy and scores them on the final-test blocks with `evaluation.py`; it writes
+`results/<run_id>/` (config.json, runs.csv, metrics.csv, selected_sites.csv).
+
+### App
+
+`app.py` (Streamlit) shows the map layers drawn by `mapviz.py`, the suggested sites and the benchmark.
