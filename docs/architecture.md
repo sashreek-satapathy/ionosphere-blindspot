@@ -10,6 +10,7 @@ The implementation is organized into top-level modules for data ingestion, prepr
 
 ```text
 ionosphere-blindspot/
+├── .github/workflows/      progress.yml (issue board); clean-clone.yml (second-machine test, #40)
 ├── data/
 │   ├── raw/                 Madrigal files (not committed; see README Data)
 │   ├── candidate_cells.csv  land and island cells where a receiver can go

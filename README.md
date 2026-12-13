@@ -231,6 +231,7 @@ What this shows, and what it does not:
 - Uncertainty is close to nominal in India (1σ 63–68%, nominal 68%) and conservative in Brazil (1σ 73–83%); 2σ is
   92–96% everywhere (nominal 95%).
 - On 20 fresh seeds (20–39) that the reported run never used, every policy again beats placing nothing at 75% removal with 5 new receivers (all 95% intervals exclude zero), and greedy again has the lowest error, although in Brazil by day only by 0.001 TECU. Random's gain is not stable across seed sets: it wins back 100% in Brazil at night on the fresh seeds (50% on seeds 0–19), and its intervals exclude zero there and in India. So the gap between random and the other two policies is smaller than the table above suggests. Details: [docs/robustness/summary.md](docs/robustness/summary.md) (`scripts/robustness_check.py`), which also runs the model at every hour of the day and the app across its settings, without errors.
+- Reproduced on a second machine: a fresh Linux runner (GitHub Actions, `.github/workflows/clean-clone.yml`) downloaded the data from the mirror, matched the checksums, passed all tests and reran the full benchmark. All 1920 runs match this run to within 1e-6 TECU, with the same 10,800 site picks and an identical table above ([run 49116692663](https://github.com/sashreek-satapathy/ionosphere-blindspot/actions/runs/49116692663); `scripts/compare_runs.py`).
 - One storm day, three snapshots, two regions; each new receiver is assumed to see every cell within 536 km.
 
 ## Limitations
