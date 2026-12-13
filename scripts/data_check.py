@@ -7,6 +7,8 @@ Usage: python scripts/data_check.py   (expects the raw files in data/raw/)
 """
 from pathlib import Path
 
+import sys
+
 import h5py
 import matplotlib
 import numpy as np
@@ -14,11 +16,12 @@ import numpy as np
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
-RAW = Path("data/raw")
+ROOT = Path(__file__).resolve().parents[1]  # works from any folder
+RAW = ROOT / "data/raw"
 TEC_FILE = RAW / "gps240511g.003.hdf5"
 SITE_FILE = RAW / "site_20240511.002.h5"
 ROTI_FILE = RAW / "roti_132_2024.h5"
-OUT = Path("docs/figures/storm-data-check-11may2024.png")
+OUT = ROOT / "docs/figures/storm-data-check-11may2024.png"
 
 BOXES = {"Brazil": ((-35, 12), (-75, -30)), "India": ((0, 35), (65, 100))}
 DAY0 = 1715385600  # 2024-05-11 00:00 UTC
@@ -66,6 +69,9 @@ def load_roti():
 
 
 def main():
+    missing = [p.name for p in (TEC_FILE, SITE_FILE, ROTI_FILE) if not p.is_file()]
+    if missing:
+        sys.exit("Missing data files in data/raw/: " + ", ".join(missing) + ". Download them as described in the README section 'Data and provenance', then check them with: shasum -a 256 data/raw/*")
     lat, lon, ts, tec = load_tec()
     slat, slon = load_sites()
     roti = load_roti()
@@ -135,7 +141,7 @@ def main():
                  fontsize=12, color=INK)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(OUT, dpi=130)
-    print(f"\nsaved {OUT}")
+    print(f"\nsaved {OUT.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":

@@ -40,6 +40,7 @@ from model import GPR
 
 ROOT = Path(__file__).resolve().parent
 SITE_FILE = ROOT / "data/raw/site_20240511.002.h5"
+TEC_FILE = ROOT / "data/raw/gps240511g.003.hdf5"
 RESULTS = ROOT / "results"
 CASES = [  # name, region, 5-minute step on 11 May 2024 (same cases as scripts/uncertainty_check.py)
     ("Brazil 00:00 UTC (storm night)", "Brazil", 0),
@@ -188,6 +189,9 @@ def main(argv=None):
     ap.add_argument("--k", type=int, nargs="+", default=list(KS), help="budgets of new receivers")
     ap.add_argument("--out", type=Path, default=RESULTS, help="results folder")
     args = ap.parse_args(argv)
+    missing = [p.name for p in (TEC_FILE, SITE_FILE) if not p.is_file()]
+    if missing:
+        sys.exit("Missing data files in data/raw/: " + ", ".join(missing) + ". Download them as described in the README section 'Data and provenance', then check them with: shasum -a 256 data/raw/*")
     started = dt.datetime.now(dt.timezone.utc)
     commit = git_commit()
     run_id = f"{started:%Y%m%dT%H%MZ}-{commit}"

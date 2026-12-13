@@ -79,7 +79,9 @@ What the app shows, for Brazil or India at any 5-minute step on 11 May 2024:
 
 ```bash
 python3.11 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements.txt                          # or requirements-lock.txt: every package at the tested version
+# put the three data files in data/raw/ (see "Data and provenance" below), then:
+shasum -a 256 data/raw/*                                 # must match the checksums listed below
 python scripts/data_check.py                              # checks the raw data, draws the data-check figure
 python benchmark.py                                     # reproduces the benchmark (about 7 minutes, writes results/<run_id>/)
 python scripts/benchmark_figure.py                      # benchmark figure and the tracked copy in docs/benchmark/
@@ -98,7 +100,7 @@ All data is real, public and from one day: **11 May 2024**, during the 10–11 M
 
 Regions: **Brazil** (lat −35° to +12°, lon −75° to −30°) is the test bench, because it has enough receivers to hold data out and check predictions. **India** (lat 0° to 35°, lon 65° to 100°) is the application, where public coverage is thinnest.
 
-**Get the data:** Madrigal → World-wide GNSS Receiver Network → 2024 → May → 11 → *World-wide TEC from GPS/GLONASS: 2024-05-11*. Or download all three from the team mirror: **[Google Drive folder with the raw files](https://drive.google.com/drive/folders/1g-Ub9JXVrjwF3DM3cIOUgIESdY-LfFmK?usp=sharing)**. Madrigal is the original source; the mirror only saves time.
+**Get the data:** Madrigal → World-wide GNSS Receiver Network → 2024 → May → 11 → *World-wide TEC from GPS/GLONASS: 2024-05-11*. Madrigal first asks for a name, email and affiliation (no password; kept as a browser cookie). Or download all three from the team mirror: **[Google Drive folder with the raw files](https://drive.google.com/drive/folders/1g-Ub9JXVrjwF3DM3cIOUgIESdY-LfFmK?usp=sharing)**. Madrigal is the original source; the mirror only saves time.
 
 Save the three files in `data/raw/` and check them with `shasum -a 256 data/raw/*`. The checksums must match:
 

@@ -11,6 +11,7 @@ Prints a summary and writes docs/figures/physics-check-11may2024.png.
 Usage: python scripts/physics_check.py   (expects the raw files in data/raw/)
 """
 import datetime as dt
+import sys
 import warnings
 from pathlib import Path
 
@@ -22,8 +23,9 @@ import ppigrf
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
-TEC_FILE = Path("data/raw/gps240511g.003.hdf5")
-OUT = Path("docs/figures/physics-check-11may2024.png")
+ROOT = Path(__file__).resolve().parents[1]  # works from any folder
+TEC_FILE = ROOT / "data/raw/gps240511g.003.hdf5"
+OUT = ROOT / "docs/figures/physics-check-11may2024.png"
 DATE = dt.datetime(2024, 5, 11)  # naive, as ppigrf expects
 DAY0_UNIX = dt.datetime(2024, 5, 11, tzinfo=dt.timezone.utc).timestamp()  # 00:00 UTC; same on any machine
 SHELL_KM = 350  # thin-shell height of the Madrigal product
@@ -71,6 +73,9 @@ def crest_positions(dlat, vals):
 
 
 def main():
+    missing = [p.name for p in (TEC_FILE,) if not p.is_file()]
+    if missing:
+        sys.exit("Missing data files in data/raw/: " + ", ".join(missing) + ". Download them as described in the README section 'Data and provenance', then check them with: shasum -a 256 data/raw/*")
     with h5py.File(TEC_FILE, "r") as f:
         g = f["Data/Array Layout"]
         lat, lon, ts = g["gdlat"][:], g["glon"][:], g["timestamps"][:]
@@ -192,7 +197,7 @@ def main():
     fig.suptitle("Physical sanity check, 11 May 2024 storm day (Madrigal GNSS TEC, real data)", fontsize=12, color=INK)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(OUT, dpi=130)
-    print(f"\nsaved {OUT}")
+    print(f"\nsaved {OUT.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":
