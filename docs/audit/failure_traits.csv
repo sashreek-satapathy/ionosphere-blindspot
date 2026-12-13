@@ -1,0 +1,7 @@
+policy,outcome,runs,mean_d_mae,cells_revealed,test_cells_in_view,island_picks
+farthest_point,better,365,-0.1398,64.2822,0.1996,0.1238
+farthest_point,worse,115,0.0875,49.4435,0.2002,0.1296
+greedy_variance,better,368,-0.1982,99.0625,0.3813,0.1103
+greedy_variance,worse,112,0.1266,78.5804,0.3613,0.1661
+random,better,331,-0.1173,68.8036,0.2800,0.0088
+random,worse,149,0.0633,51.3758,0.2676,0.0181

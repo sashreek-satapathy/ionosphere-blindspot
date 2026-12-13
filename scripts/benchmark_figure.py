@@ -1,7 +1,7 @@
 """Benchmark figure and tracked copy of the latest benchmark run (#32).
 
 Reads results/<run_id>/ (the newest run unless a folder is given), copies config.json, metrics.csv
-and runs.csv to docs/benchmark/ so the README numbers can be checked, draws
+runs.csv and selected_sites.csv to docs/benchmark/ so the README numbers can be checked, draws
 docs/figures/benchmark-11may2024.png, and writes docs/benchmark/results_table.md (the README table).
 
 Run: python scripts/benchmark_figure.py [results/<run_id>]
@@ -69,7 +69,7 @@ def main(run: Path):
     runs = pd.read_csv(run / "runs.csv")
     out = ROOT / "docs/benchmark"
     out.mkdir(parents=True, exist_ok=True)
-    for f in ("config.json", "metrics.csv", "runs.csv"):
+    for f in ("config.json", "metrics.csv", "runs.csv", "selected_sites.csv"):
         shutil.copy(run / f, out / f)
     (out / "RUN_ID").write_text(run.name + "\n")
 

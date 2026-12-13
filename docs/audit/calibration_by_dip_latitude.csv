@@ -1,0 +1,181 @@
+case,seed,band,n,mae,within_1sigma,within_2sigma
+Brazil 00:00 UTC (storm night),0,within 5° of the magnetic equator,45,5.2704,0.7778,0.9333
+Brazil 00:00 UTC (storm night),0,5–20° dip latitude (anomaly crests),151,4.0014,0.8675,0.9603
+Brazil 00:00 UTC (storm night),0,20° or more dip latitude,55,4.2472,0.8000,0.9818
+Brazil 00:00 UTC (storm night),1,within 5° of the magnetic equator,10,1.3091,1.0000,1.0000
+Brazil 00:00 UTC (storm night),1,5–20° dip latitude (anomaly crests),170,3.8732,0.9176,0.9647
+Brazil 00:00 UTC (storm night),1,20° or more dip latitude,38,5.0201,0.7368,0.9474
+Brazil 00:00 UTC (storm night),2,within 5° of the magnetic equator,30,2.8807,1.0000,1.0000
+Brazil 00:00 UTC (storm night),2,5–20° dip latitude (anomaly crests),171,3.4206,0.9123,0.9649
+Brazil 00:00 UTC (storm night),2,20° or more dip latitude,55,6.0871,0.7273,0.9091
+Brazil 00:00 UTC (storm night),3,within 5° of the magnetic equator,43,5.1677,0.7209,0.9070
+Brazil 00:00 UTC (storm night),3,5–20° dip latitude (anomaly crests),181,5.3840,0.8343,0.9337
+Brazil 00:00 UTC (storm night),3,20° or more dip latitude,37,5.7193,0.7568,0.8919
+Brazil 00:00 UTC (storm night),4,within 5° of the magnetic equator,40,5.0119,0.7250,0.9500
+Brazil 00:00 UTC (storm night),4,5–20° dip latitude (anomaly crests),182,4.3523,0.8516,0.9341
+Brazil 00:00 UTC (storm night),4,20° or more dip latitude,8,3.7440,1.0000,1.0000
+Brazil 00:00 UTC (storm night),5,within 5° of the magnetic equator,17,5.2889,0.7647,1.0000
+Brazil 00:00 UTC (storm night),5,5–20° dip latitude (anomaly crests),157,4.2172,0.8217,0.9618
+Brazil 00:00 UTC (storm night),5,20° or more dip latitude,89,4.9684,0.7865,0.9775
+Brazil 00:00 UTC (storm night),6,within 5° of the magnetic equator,28,4.6670,0.7500,0.9286
+Brazil 00:00 UTC (storm night),6,5–20° dip latitude (anomaly crests),136,3.9975,0.8750,0.9706
+Brazil 00:00 UTC (storm night),6,20° or more dip latitude,48,5.1610,0.7292,0.9583
+Brazil 00:00 UTC (storm night),7,within 5° of the magnetic equator,33,6.1815,0.5758,0.9394
+Brazil 00:00 UTC (storm night),7,5–20° dip latitude (anomaly crests),118,4.5543,0.7627,0.9407
+Brazil 00:00 UTC (storm night),7,20° or more dip latitude,83,6.4911,0.6627,0.9157
+Brazil 00:00 UTC (storm night),8,within 5° of the magnetic equator,29,5.8888,0.7931,0.8966
+Brazil 00:00 UTC (storm night),8,5–20° dip latitude (anomaly crests),134,4.8662,0.8060,0.9328
+Brazil 00:00 UTC (storm night),8,20° or more dip latitude,125,6.3778,0.7040,0.9200
+Brazil 00:00 UTC (storm night),9,within 5° of the magnetic equator,49,5.7027,0.7143,0.8980
+Brazil 00:00 UTC (storm night),9,5–20° dip latitude (anomaly crests),160,4.0485,0.8688,0.9563
+Brazil 00:00 UTC (storm night),9,20° or more dip latitude,35,3.1487,0.9429,1.0000
+Brazil 00:00 UTC (storm night),10,within 5° of the magnetic equator,47,3.5146,0.8298,0.9787
+Brazil 00:00 UTC (storm night),10,5–20° dip latitude (anomaly crests),162,4.8775,0.8086,0.9506
+Brazil 00:00 UTC (storm night),10,20° or more dip latitude,28,3.5131,0.8929,1.0000
+Brazil 00:00 UTC (storm night),11,within 5° of the magnetic equator,27,3.4294,0.8148,1.0000
+Brazil 00:00 UTC (storm night),11,5–20° dip latitude (anomaly crests),127,5.4639,0.7717,0.9370
+Brazil 00:00 UTC (storm night),11,20° or more dip latitude,79,3.8718,0.8861,0.9873
+Brazil 00:00 UTC (storm night),12,within 5° of the magnetic equator,24,2.7196,0.9167,1.0000
+Brazil 00:00 UTC (storm night),12,5–20° dip latitude (anomaly crests),162,4.0424,0.8333,0.9630
+Brazil 00:00 UTC (storm night),12,20° or more dip latitude,32,3.7609,0.8438,0.9688
+Brazil 00:00 UTC (storm night),13,within 5° of the magnetic equator,49,3.6598,0.8776,0.9388
+Brazil 00:00 UTC (storm night),13,5–20° dip latitude (anomaly crests),148,4.9744,0.8514,0.9324
+Brazil 00:00 UTC (storm night),13,20° or more dip latitude,25,6.7428,0.6400,1.0000
+Brazil 00:00 UTC (storm night),14,within 5° of the magnetic equator,42,5.4706,0.6905,0.9524
+Brazil 00:00 UTC (storm night),14,5–20° dip latitude (anomaly crests),152,4.6585,0.8289,0.9539
+Brazil 00:00 UTC (storm night),14,20° or more dip latitude,13,4.0559,0.7692,1.0000
+Brazil 00:00 UTC (storm night),15,within 5° of the magnetic equator,56,5.8666,0.6250,0.8750
+Brazil 00:00 UTC (storm night),15,5–20° dip latitude (anomaly crests),157,6.7356,0.6433,0.8662
+Brazil 00:00 UTC (storm night),15,20° or more dip latitude,44,5.8707,0.7955,0.9091
+Brazil 00:00 UTC (storm night),16,within 5° of the magnetic equator,26,2.1152,1.0000,1.0000
+Brazil 00:00 UTC (storm night),16,5–20° dip latitude (anomaly crests),142,4.1569,0.8380,0.9577
+Brazil 00:00 UTC (storm night),16,20° or more dip latitude,91,4.3547,0.8132,0.9890
+Brazil 00:00 UTC (storm night),17,within 5° of the magnetic equator,40,4.6004,0.7750,0.9250
+Brazil 00:00 UTC (storm night),17,5–20° dip latitude (anomaly crests),147,4.0234,0.8503,0.9864
+Brazil 00:00 UTC (storm night),17,20° or more dip latitude,66,4.3647,0.7121,0.9697
+Brazil 00:00 UTC (storm night),18,within 5° of the magnetic equator,44,3.7670,0.9091,1.0000
+Brazil 00:00 UTC (storm night),18,5–20° dip latitude (anomaly crests),182,4.3049,0.8297,0.9615
+Brazil 00:00 UTC (storm night),18,20° or more dip latitude,30,3.6114,0.9333,0.9667
+Brazil 00:00 UTC (storm night),19,within 5° of the magnetic equator,43,3.0480,0.9070,1.0000
+Brazil 00:00 UTC (storm night),19,5–20° dip latitude (anomaly crests),145,4.5911,0.7931,0.9379
+Brazil 00:00 UTC (storm night),19,20° or more dip latitude,61,5.0861,0.6721,0.9672
+Brazil 17:00 UTC (storm day),0,within 5° of the magnetic equator,80,2.2218,0.6750,0.9500
+Brazil 17:00 UTC (storm day),0,5–20° dip latitude (anomaly crests),169,2.1087,0.7337,0.9349
+Brazil 17:00 UTC (storm day),0,20° or more dip latitude,52,1.4731,0.8462,1.0000
+Brazil 17:00 UTC (storm day),1,within 5° of the magnetic equator,31,2.5422,0.6129,1.0000
+Brazil 17:00 UTC (storm day),1,5–20° dip latitude (anomaly crests),223,2.2964,0.6861,0.9193
+Brazil 17:00 UTC (storm day),1,20° or more dip latitude,65,1.3789,0.8923,1.0000
+Brazil 17:00 UTC (storm day),2,within 5° of the magnetic equator,37,3.6480,0.5676,0.8108
+Brazil 17:00 UTC (storm day),2,5–20° dip latitude (anomaly crests),211,2.0661,0.7678,0.9479
+Brazil 17:00 UTC (storm day),2,20° or more dip latitude,59,2.1331,0.7458,0.8983
+Brazil 17:00 UTC (storm day),3,within 5° of the magnetic equator,62,1.9283,0.7419,0.9355
+Brazil 17:00 UTC (storm day),3,5–20° dip latitude (anomaly crests),188,2.2907,0.7021,0.9415
+Brazil 17:00 UTC (storm day),3,20° or more dip latitude,45,1.2934,0.8889,1.0000
+Brazil 17:00 UTC (storm day),4,within 5° of the magnetic equator,61,2.2689,0.7377,0.9180
+Brazil 17:00 UTC (storm day),4,5–20° dip latitude (anomaly crests),212,2.5123,0.6698,0.8821
+Brazil 17:00 UTC (storm day),4,20° or more dip latitude,4,1.8557,0.7500,1.0000
+Brazil 17:00 UTC (storm day),5,within 5° of the magnetic equator,43,3.0409,0.6279,0.7907
+Brazil 17:00 UTC (storm day),5,5–20° dip latitude (anomaly crests),131,1.8301,0.7634,0.9847
+Brazil 17:00 UTC (storm day),5,20° or more dip latitude,99,1.7348,0.8182,0.9596
+Brazil 17:00 UTC (storm day),6,within 5° of the magnetic equator,53,1.9334,0.7736,1.0000
+Brazil 17:00 UTC (storm day),6,5–20° dip latitude (anomaly crests),160,2.6531,0.6562,0.9062
+Brazil 17:00 UTC (storm day),6,20° or more dip latitude,56,1.6409,0.8571,0.9821
+Brazil 17:00 UTC (storm day),7,within 5° of the magnetic equator,62,2.2217,0.7258,0.9194
+Brazil 17:00 UTC (storm day),7,5–20° dip latitude (anomaly crests),100,2.1879,0.7300,0.9200
+Brazil 17:00 UTC (storm day),7,20° or more dip latitude,109,1.3992,0.8716,0.9908
+Brazil 17:00 UTC (storm day),8,within 5° of the magnetic equator,47,2.1213,0.7021,0.9362
+Brazil 17:00 UTC (storm day),8,5–20° dip latitude (anomaly crests),143,1.7576,0.8392,0.9790
+Brazil 17:00 UTC (storm day),8,20° or more dip latitude,127,1.7179,0.8425,0.9921
+Brazil 17:00 UTC (storm day),9,within 5° of the magnetic equator,77,1.9185,0.8312,1.0000
+Brazil 17:00 UTC (storm day),9,5–20° dip latitude (anomaly crests),144,2.2873,0.7292,0.9236
+Brazil 17:00 UTC (storm day),9,20° or more dip latitude,38,1.3109,0.8421,1.0000
+Brazil 17:00 UTC (storm day),10,within 5° of the magnetic equator,51,2.2318,0.6667,1.0000
+Brazil 17:00 UTC (storm day),10,5–20° dip latitude (anomaly crests),165,2.0944,0.7394,0.9455
+Brazil 17:00 UTC (storm day),10,20° or more dip latitude,48,1.7994,0.7708,0.9792
+Brazil 17:00 UTC (storm day),11,within 5° of the magnetic equator,30,2.1620,0.7333,0.9333
+Brazil 17:00 UTC (storm day),11,5–20° dip latitude (anomaly crests),192,2.3787,0.6615,0.9271
+Brazil 17:00 UTC (storm day),11,20° or more dip latitude,89,1.5747,0.8315,0.9888
+Brazil 17:00 UTC (storm day),12,within 5° of the magnetic equator,29,2.3913,0.7931,0.8621
+Brazil 17:00 UTC (storm day),12,5–20° dip latitude (anomaly crests),229,2.2437,0.7205,0.9170
+Brazil 17:00 UTC (storm day),12,20° or more dip latitude,45,1.9268,0.7778,0.9333
+Brazil 17:00 UTC (storm day),13,within 5° of the magnetic equator,59,2.7266,0.6102,0.8305
+Brazil 17:00 UTC (storm day),13,5–20° dip latitude (anomaly crests),160,2.5837,0.6625,0.9062
+Brazil 17:00 UTC (storm day),13,20° or more dip latitude,45,2.1267,0.8444,0.8889
+Brazil 17:00 UTC (storm day),14,within 5° of the magnetic equator,58,3.1896,0.5690,0.8448
+Brazil 17:00 UTC (storm day),14,5–20° dip latitude (anomaly crests),186,2.3104,0.6935,0.9462
+Brazil 17:00 UTC (storm day),14,20° or more dip latitude,30,2.2953,0.8000,0.8667
+Brazil 17:00 UTC (storm day),15,within 5° of the magnetic equator,90,2.2002,0.7889,0.9000
+Brazil 17:00 UTC (storm day),15,5–20° dip latitude (anomaly crests),127,2.2094,0.6929,0.9606
+Brazil 17:00 UTC (storm day),15,20° or more dip latitude,43,1.8572,0.7674,0.9767
+Brazil 17:00 UTC (storm day),16,within 5° of the magnetic equator,54,2.6333,0.7407,0.8889
+Brazil 17:00 UTC (storm day),16,5–20° dip latitude (anomaly crests),168,2.0701,0.7619,0.9583
+Brazil 17:00 UTC (storm day),16,20° or more dip latitude,101,1.6249,0.8218,0.9505
+Brazil 17:00 UTC (storm day),17,within 5° of the magnetic equator,58,1.9206,0.7414,0.9655
+Brazil 17:00 UTC (storm day),17,5–20° dip latitude (anomaly crests),168,2.1727,0.7143,0.9762
+Brazil 17:00 UTC (storm day),17,20° or more dip latitude,73,1.3845,0.8630,0.9726
+Brazil 17:00 UTC (storm day),18,within 5° of the magnetic equator,62,3.3857,0.6129,0.8226
+Brazil 17:00 UTC (storm day),18,5–20° dip latitude (anomaly crests),238,2.5516,0.6765,0.9160
+Brazil 17:00 UTC (storm day),18,20° or more dip latitude,26,1.8606,0.7692,0.9615
+Brazil 17:00 UTC (storm day),19,within 5° of the magnetic equator,59,1.7349,0.7627,0.9831
+Brazil 17:00 UTC (storm day),19,5–20° dip latitude (anomaly crests),166,2.0560,0.7711,0.9880
+Brazil 17:00 UTC (storm day),19,20° or more dip latitude,71,1.3278,0.8732,0.9859
+India 15:30 UTC (night),0,within 5° of the magnetic equator,6,6.2664,0.3333,0.6667
+India 15:30 UTC (night),0,5–20° dip latitude (anomaly crests),14,4.1563,0.5000,0.8571
+India 15:30 UTC (night),0,20° or more dip latitude,12,3.0471,0.6667,1.0000
+India 15:30 UTC (night),1,within 5° of the magnetic equator,5,5.4275,0.4000,0.8000
+India 15:30 UTC (night),1,5–20° dip latitude (anomaly crests),11,5.3736,0.4545,1.0000
+India 15:30 UTC (night),1,20° or more dip latitude,18,2.5199,0.8333,1.0000
+India 15:30 UTC (night),2,within 5° of the magnetic equator,3,1.8413,1.0000,1.0000
+India 15:30 UTC (night),2,5–20° dip latitude (anomaly crests),14,2.9271,0.7143,1.0000
+India 15:30 UTC (night),2,20° or more dip latitude,24,3.1779,0.5833,0.9583
+India 15:30 UTC (night),3,within 5° of the magnetic equator,4,3.4160,0.7500,1.0000
+India 15:30 UTC (night),3,5–20° dip latitude (anomaly crests),10,4.9975,0.3000,0.9000
+India 15:30 UTC (night),3,20° or more dip latitude,20,2.6745,0.7500,0.9500
+India 15:30 UTC (night),4,within 5° of the magnetic equator,0,,,
+India 15:30 UTC (night),4,5–20° dip latitude (anomaly crests),20,3.9440,0.5500,0.9500
+India 15:30 UTC (night),4,20° or more dip latitude,27,2.1090,0.9259,1.0000
+India 15:30 UTC (night),5,within 5° of the magnetic equator,2,1.1723,1.0000,1.0000
+India 15:30 UTC (night),5,5–20° dip latitude (anomaly crests),16,3.3091,0.6875,0.8750
+India 15:30 UTC (night),5,20° or more dip latitude,17,2.4785,0.7647,1.0000
+India 15:30 UTC (night),6,within 5° of the magnetic equator,1,4.1822,0.0000,1.0000
+India 15:30 UTC (night),6,5–20° dip latitude (anomaly crests),25,4.0948,0.4000,1.0000
+India 15:30 UTC (night),6,20° or more dip latitude,16,2.8061,0.6250,0.9375
+India 15:30 UTC (night),7,within 5° of the magnetic equator,2,1.1577,1.0000,1.0000
+India 15:30 UTC (night),7,5–20° dip latitude (anomaly crests),15,4.5540,0.6000,1.0000
+India 15:30 UTC (night),7,20° or more dip latitude,20,2.0091,0.8500,1.0000
+India 15:30 UTC (night),8,within 5° of the magnetic equator,2,4.7761,0.5000,1.0000
+India 15:30 UTC (night),8,5–20° dip latitude (anomaly crests),19,3.0628,0.7895,1.0000
+India 15:30 UTC (night),8,20° or more dip latitude,22,2.1333,0.8182,1.0000
+India 15:30 UTC (night),9,within 5° of the magnetic equator,5,2.8767,0.8000,1.0000
+India 15:30 UTC (night),9,5–20° dip latitude (anomaly crests),15,4.5075,0.4000,1.0000
+India 15:30 UTC (night),9,20° or more dip latitude,32,2.2331,0.7812,1.0000
+India 15:30 UTC (night),10,within 5° of the magnetic equator,4,4.4264,0.5000,1.0000
+India 15:30 UTC (night),10,5–20° dip latitude (anomaly crests),6,3.7989,0.5000,1.0000
+India 15:30 UTC (night),10,20° or more dip latitude,15,4.1045,0.6000,0.9333
+India 15:30 UTC (night),11,within 5° of the magnetic equator,6,2.5358,0.6667,1.0000
+India 15:30 UTC (night),11,5–20° dip latitude (anomaly crests),12,3.1431,0.7500,0.9167
+India 15:30 UTC (night),11,20° or more dip latitude,18,3.1338,0.7222,0.9444
+India 15:30 UTC (night),12,within 5° of the magnetic equator,8,4.9220,0.5000,0.7500
+India 15:30 UTC (night),12,5–20° dip latitude (anomaly crests),8,6.0142,0.5000,0.7500
+India 15:30 UTC (night),12,20° or more dip latitude,10,2.6698,0.8000,1.0000
+India 15:30 UTC (night),13,within 5° of the magnetic equator,4,5.4268,0.5000,0.7500
+India 15:30 UTC (night),13,5–20° dip latitude (anomaly crests),3,3.1475,0.6667,1.0000
+India 15:30 UTC (night),13,20° or more dip latitude,29,2.8885,0.7586,0.9655
+India 15:30 UTC (night),14,within 5° of the magnetic equator,3,3.8885,0.6667,1.0000
+India 15:30 UTC (night),14,5–20° dip latitude (anomaly crests),9,3.9935,0.4444,1.0000
+India 15:30 UTC (night),14,20° or more dip latitude,17,3.2446,0.5882,1.0000
+India 15:30 UTC (night),15,within 5° of the magnetic equator,3,4.3453,0.6667,1.0000
+India 15:30 UTC (night),15,5–20° dip latitude (anomaly crests),20,3.2935,0.7500,0.9500
+India 15:30 UTC (night),15,20° or more dip latitude,9,3.1914,0.6667,1.0000
+India 15:30 UTC (night),16,within 5° of the magnetic equator,4,2.6489,1.0000,1.0000
+India 15:30 UTC (night),16,5–20° dip latitude (anomaly crests),26,4.5457,0.4615,0.8846
+India 15:30 UTC (night),16,20° or more dip latitude,12,3.5267,0.6667,0.9167
+India 15:30 UTC (night),17,within 5° of the magnetic equator,4,3.2221,0.7500,1.0000
+India 15:30 UTC (night),17,5–20° dip latitude (anomaly crests),22,4.4607,0.5000,0.8182
+India 15:30 UTC (night),17,20° or more dip latitude,11,2.3408,0.7273,1.0000
+India 15:30 UTC (night),18,within 5° of the magnetic equator,2,2.7370,1.0000,1.0000
+India 15:30 UTC (night),18,5–20° dip latitude (anomaly crests),13,4.4098,0.6154,0.8462
+India 15:30 UTC (night),18,20° or more dip latitude,19,3.3910,0.6316,1.0000
+India 15:30 UTC (night),19,within 5° of the magnetic equator,3,1.0457,1.0000,1.0000
+India 15:30 UTC (night),19,5–20° dip latitude (anomaly crests),15,5.4328,0.3333,0.9333
+India 15:30 UTC (night),19,20° or more dip latitude,17,2.5044,0.6471,1.0000
