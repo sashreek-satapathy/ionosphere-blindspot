@@ -1,76 +1,123 @@
+
 # System Architecture
 
 ## 1. Overview
 
-IONOSPHERE BLINDSPOT is a Python research project for studying VTEC reconstruction and monitoring blind spots under sparse GNSS receiver coverage during the geomagnetic storm of 11 May 2024.
+IONOSPHERE BLINDSPOT is a Python-based research project for evaluating ionospheric TEC reconstruction under sparse GNSS receiver coverage.
 
-The implementation is organized into top-level modules for data ingestion, preprocessing, reconstruction, receiver placement, evaluation, uncertainty, and visualization.
+The system separates data ingestion, preprocessing, reconstruction, receiver placement, evaluation, uncertainty estimation, and visualization.
 
 ## 2. Project structure
 
 ```text
 ionosphere-blindspot/
+├── configs/
+│   └── experiment.yaml
 ├── data/
-│   ├── raw/                 Madrigal files (not committed; see README Data)
-│   └── candidate_cells.csv  land and island cells where a receiver can go
+│   ├── raw/
+│   └── processed/
 ├── docs/
 │   ├── architecture.md
-│   ├── methodology.md
-│   ├── method-spec.md       canonical method specification
-│   ├── benchmark/           committed copy of the latest benchmark run
-│   └── figures/
-├── results/                 benchmark runs, results/<run_id>/ (not committed)
-├── scripts/                 data and physics checks, figure scripts
+│   └── methodology.md
+├── outputs/
+│   ├── figures/
+│   └── results/
+├── src/
+│   ├── data.py
+│   ├── preprocessing.py
+│   ├── reconstruction/
+│   │   ├── idw.py
+│   │   └── baselines.py
+│   ├── placement/
+│   │   └── strategies.py
+│   ├── evaluation/
+│   │   └── metrics.py
+│   ├── uncertainty/
+│   │   └── calibration.py
+│   └── visualization/
+│       └── plots.py
 ├── tests/
-├── app.py
-├── benchmark.py
-├── data.py
-├── evaluation.py
-├── mapviz.py
-├── model.py
-├── placement.py
-├── preprocessing.py
-├── splits.py
-├── uncertainty.py
+├── run_experiment.py
 └── requirements.txt
 ```
+
+The original root-level modules, including `placement.py`, `evaluation.py`, and `app.py`, are retained for compatibility while the package structure is developed.
 
 ## 3. Main components
 
 ### Data ingestion
 
-`data.py` checks the three HDF5 files and returns the canonical observations table (station_id, lat, lon,
-timestamp in UTC, observable, value, quality_flag, source). `create_observations(region, step)` gives one
-5-minute sample: gridded VTEC with the #17 QA flags and the ROTI rows from the same 5 minutes, for the region
-plus a 5° margin. `load_sites()` returns receiver IDs and coordinates.
+`src/data.py` checks required HDF5 files and provides loaders for TEC, receiver locations, and ROTI.
 
 ### Preprocessing
 
-`preprocessing.py` provides array cleaning, longitude normalization, coordinate validation, and coverage-mask
-utilities.
+`src/preprocessing.py` handles invalid values and geographic coordinate normalization.
 
 ### Reconstruction
 
-`model.py`: `IDW` (baseline) and `GPR` (Constant × Matérn 3/2 + white noise, inputs in km). Both fit one
-snapshot and predict mean and standard deviation (NaN for IDW).
+`src/reconstruction/` contains IDW, mean, and nearest-neighbor reconstruction methods.
 
-### Uncertainty and blind-spot score
+### Receiver placement
 
-`uncertainty.py` loads a region and step, fits the GPR and returns an xarray Dataset with mean, std, coverage
-and the blind-spot score.
+`src/placement/strategies.py` exposes the existing placement implementations through the package interface.
 
-### Placement
+### Evaluation
 
-`placement.py`: candidate cells, the policies in `POLICIES` (none, random, farthest point, greedy uncertainty
-reduction) behind one `select_sites` entry point, and `GridPosterior`, which updates the GPR uncertainty for
-new receivers without refitting. A new receiver measures every 1° cell within 536 km.
+`src/evaluation/metrics.py` calculates MAE, RMSE, and bias.
 
-### Benchmark
+### Uncertainty
 
-`splits.py` makes the spatial-block training, tuning and final-test splits. `benchmark.py` removes receivers,
-places new ones with every policy and scores them on the final-test blocks with `evaluation.py`; it writes
-`results/<run_id>/` (config.json, runs.csv, metrics.csv, selected_sites.csv).
+`src/uncertainty/calibration.py` provides preliminary error-quantile-based uncertainty estimates.
 
-### App
+### Visualization
 
-`app.py` (Streamlit) shows the map layers drawn by `mapviz.py`, the suggested sites and the benchmark.
+`src/visualization/plots.py` generates TEC visualization outputs.
+
+### Experiment configuration
+
+`configs/experiment.yaml` defines datasets, regions, reconstruction methods, evaluation metrics, uncertainty settings, and output locations.
+
+### Experiment runner
+
+`run_experiment.py` loads the configuration and prepares output directories. The complete data-to-results workflow remains under development.
+
+## 4. Data flow
+
+```text
+HDF5 source datasets
+        |
+        v
+Data ingestion
+        |
+        v
+Preprocessing and quality checks
+        |
+        v
+Receiver placement strategies
+        |
+        v
+TEC reconstruction
+        |
+        v
+Evaluation and uncertainty
+        |
+        v
+Figures, results, and run logs
+```
+
+## 5. Testing strategy
+
+Unit tests verify individual components independently of the full scientific datasets.
+
+Integration tests should use small synthetic HDF5 files to validate ingestion and processing.
+
+Real-data validation is required before reporting scientific performance.
+
+## 6. Reproducibility
+
+Experiment settings are stored in YAML. Results should record configuration, random seed, input data information, software versions, and evaluation metrics.
+```
+
+Save with **Ctrl+S**.
+
+Tell me when saved.
