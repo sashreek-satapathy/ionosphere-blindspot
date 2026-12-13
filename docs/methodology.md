@@ -107,3 +107,5 @@ Synthetic tests can verify software behavior but cannot establish scientific rec
 ## 8. Canonical specification
 
 The authoritative implementation settings and scientific definitions are maintained in `docs/method-spec.md`. This document provides a methodological overview and does not replace that specification.
+
+The holdout benchmark (receiver removal, placement, final-test scoring) is described in the README's Method section and implemented in `benchmark.py`.
