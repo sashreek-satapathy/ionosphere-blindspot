@@ -1,4 +1,7 @@
-"""IONOSPHERE BLINDSPOT: Streamlit app (issue #10 shell, #16 station map).
+"""IONOSPHERE BLINDSPOT: Streamlit app.
+
+#10 shell, #16 station map, #21 model output on the map, #23 layer toggles and legends,
+#27 data-loss test (station-mask controls), #29 suggested sites, #33 benchmark panel and scorecard.
 
 Run: streamlit run app.py   (expects the raw Madrigal files in data/raw/, see README)
 """
@@ -7,37 +10,40 @@ from pathlib import Path
 import h5py
 import numpy as np
 import pandas as pd
+import plotly.graph_objects as go
 import streamlit as st
 
+import evaluation
 import mapviz
+import placement
+import uncertainty
+from model import GPR
 
 RAW = Path("data/raw")
 TEC_FILE = RAW / "gps240511g.003.hdf5"
 SITE_FILE = RAW / "site_20240511.002.h5"
+RESULTS = Path("results")
 DAY0 = pd.Timestamp("2024-05-11", tz="UTC")
+BLOCK_DEG = 4             # the data-loss test hides whole 4 x 4 deg blocks, as in the uncertainty check (#24)
+REACH_DEG = 10            # existing receivers count if they are within 10 deg of the box
+RANDOM_SEEDS = range(20)  # the method spec asks for at least 20 seeds for the random baseline
+POLICY_NAMES = {"none": "No new receivers", "random": "Random", "farthest_point": "Farthest point",
+                "greedy_variance": "Greedy (uncertainty)"}
+INK, MUTED, BLUE, GREY = mapviz.INK, mapviz.MUTED, mapviz.BLUE, "#b3b3b3"
 
 st.set_page_config(page_title="Ionosphere Blindspot", layout="wide")
 
 
-# Data access. Temporary readers until the shared data interface (data.py, #13/#14) lands;
-# then these two functions call it instead.
+def policy_name(p: str) -> str:
+    return POLICY_NAMES.get(p, p.replace("_", " ").capitalize())
+
+
+# ---------------------------------------------------------------- data and model (cached)
 @st.cache_data(show_spinner=False)
 def load_sites() -> pd.DataFrame:
     with h5py.File(SITE_FILE, "r") as f:
         t = f["Data/Table Layout"][:]
     return pd.DataFrame({"site": t["gps_site"].astype(str), "lat": t["gdlatr"], "lon": t["gdlonr"]})
-
-
-@st.cache_resource(show_spinner="Reading the TEC file...")
-def load_box_tec(region: str):
-    """VTEC cube for one region box: (lat, lon, time), NaN where there is no data."""
-    (la0, la1), (lo0, lo1) = mapviz.BOXES[region]
-    with h5py.File(TEC_FILE, "r") as f:
-        g = f["Data/Array Layout"]
-        lat, lon = g["gdlat"][:], g["glon"][:]
-        la, lo = (lat >= la0) & (lat <= la1), (lon >= lo0) & (lon <= lo1)
-        tec = g["2D Parameters/tec"][np.where(la)[0].min():np.where(la)[0].max() + 1]
-    return lat[la], lon[lo], tec[:, lo, :]
 
 
 @st.cache_data(show_spinner="Computing the dip equator...")
@@ -47,7 +53,96 @@ def equator(region: str):
     return lons, mapviz.dip_equator(lons)
 
 
-# Header
+@st.cache_data(show_spinner=False)
+def candidates(region: str) -> pd.DataFrame:
+    return placement.candidate_cells(region)
+
+
+@st.cache_data(show_spinner=False)
+def geojson(region: str) -> dict:
+    (la0, la1), (lo0, lo1) = mapviz.BOXES[region]
+    return mapviz.cell_geojson(np.arange(la0, la1 + 1.0), np.arange(lo0, lo1 + 1.0))
+
+
+@st.cache_resource(show_spinner="Fitting the Gaussian process for this time step (a few seconds)...", max_entries=24)
+def snapshot(region: str, step: int) -> dict:
+    """QA'd observations (box plus 5 deg margin), the raw day cube and the GPR fitted at this step."""
+    lat, lon, cube, sites, obs = uncertainty.load_inputs(region, step)
+    model = GPR(lat0=float(lat.mean())).fit(obs)
+    return dict(lat=lat, lon=lon, cube=cube, sites=sites, obs=obs, model=model)
+
+
+def hidden_rows(obs: pd.DataFrame, lat, lon, share: float, seed: int):
+    """Observation rows in hidden 4 x 4 deg blocks, drawn among the blocks with data inside the box."""
+    bi = np.floor((obs["lat"].to_numpy() - lat.min()) / BLOCK_DEG).astype(int)
+    bj = np.floor((obs["lon"].to_numpy() - lon.min()) / BLOCK_DEG).astype(int)
+    block = bi * 1000 + bj
+    inbox = (obs["lat"].between(lat.min(), lat.max()) & obs["lon"].between(lon.min(), lon.max())).to_numpy()
+    blocks = np.unique(block[inbox])
+    n = int(round(share * len(blocks)))
+    hide = np.random.default_rng(seed).choice(blocks, n, replace=False) if n else np.array([], int)
+    return np.isin(block, hide), inbox
+
+
+@st.cache_resource(show_spinner="Refitting and mapping...", max_entries=48)
+def scenario(region: str, step: int, share: float, seed: int) -> dict:
+    """The model with a share of measured blocks hidden (share 0 = all data), its grid and scores."""
+    s = snapshot(region, step)
+    lat, lon, obs, cube = s["lat"], s["lon"], s["obs"], s["cube"]
+    hide, inbox = hidden_rows(obs, lat, lon, share, seed)
+    model = s["model"].refit_fixed(obs[~hide]) if hide.any() else s["model"]
+    hidden = np.zeros((lat.size, lon.size), bool)
+    test = hide & inbox
+    scores = None
+    if test.any():
+        t = obs[test]
+        hidden[np.rint(t["lat"] - lat[0]).astype(int), np.rint(t["lon"] - lon[0]).astype(int)] = True
+        cube = cube.copy()
+        cube[hidden, step] = np.nan  # hidden cells count as unmeasured now
+        mean, std = model.predict(t["lat"].to_numpy(), t["lon"].to_numpy())
+        scores = evaluation.score(t["value"].to_numpy(), mean, std)
+    ds = uncertainty.build_snapshot(model, lat, lon, cube, s["sites"], step=step)
+    return dict(model=model, ds=ds, post=placement.GridPosterior(model, lat, lon), hidden=hidden, scores=scores)
+
+
+def receivers_in_reach(sites: pd.DataFrame, region: str) -> pd.DataFrame:
+    (a, b), (c, d) = mapviz.BOXES[region]
+    keep = sites["lat"].between(a - REACH_DEG, b + REACH_DEG) & sites["lon"].between(c - REACH_DEG, d + REACH_DEG)
+    return sites[keep].reset_index(drop=True)
+
+
+def suggest(policy: str, region: str, k: int, seed: int, model, existing: pd.DataFrame) -> pd.DataFrame:
+    picks = placement.select_sites(policy, candidates(region), existing[["lat", "lon"]], k, seed, model=model)
+    if not len(picks):
+        return picks
+    picks["place"] = np.where(picks["island"] != "", picks["island"], picks["country"])
+    d = placement.haversine_km(picks["lat"].to_numpy()[:, None], picks["lon"].to_numpy()[:, None],
+                               existing["lat"].to_numpy()[None, :], existing["lon"].to_numpy()[None, :])
+    picks["km_to_receiver"] = d.min(axis=1)
+    return picks
+
+
+@st.cache_data(show_spinner="Scoring every placement policy...", max_entries=48)
+def policy_scores(region: str, step: int, share: float, seed: int, k: int) -> pd.DataFrame:
+    """Mean reducible std in the box after adding k receivers, per policy (random: over 20 seeds)."""
+    sc = scenario(region, step, share, seed)
+    post, existing = sc["post"], receivers_in_reach(load_sites(), region)
+    rows = []
+    for name in placement.POLICIES:
+        vals = []
+        for sd in (RANDOM_SEEDS if name == "random" else [seed]):
+            picks = placement.select_sites(name, candidates(region), existing[["lat", "lon"]], k, sd, model=sc["model"])
+            red = post.reducible_std(post.cell_index(picks["lat"], picks["lon"]) if len(picks) else ())
+            vals.append(float(red.mean()))
+        rows.append(dict(policy=name, mean=np.mean(vals), sd=np.std(vals) if len(vals) > 1 else np.nan, runs=len(vals)))
+    return pd.DataFrame(rows)
+
+
+def benchmark_files():
+    return sorted(RESULTS.glob("*/metrics.csv")) if RESULTS.exists() else []
+
+
+# ---------------------------------------------------------------- page
 st.title("Ionosphere Blindspot")
 st.caption('Blind Spot Hackathon 2026 · Kickoff phrase: **"After the headlines."** · '
            "Research prototype, not for navigation, aviation or safety use.")
@@ -61,58 +156,159 @@ if missing:
     st.error(f"Missing data files in `data/raw/`: {', '.join(missing)}. See the README section *Data and provenance*.")
     st.stop()
 
-# Controls
 with st.sidebar:
     st.header("View")
     region = st.radio("Region", list(mapviz.BOXES), format_func=lambda r: f"{r} ({mapviz.ROLE[r]})")
-    default_t = {"Brazil": 0, "India": 15 * 12 + 6}[region]  # ~21 local time in each box
+    default_t = {"Brazil": 0, "India": 15 * 12 + 6}[region]  # about 21 local time in each box
     labels = [f"{i // 12:02d}:{5 * (i % 12):02d}" for i in range(288)]
     step = labels.index(st.select_slider(
         "Time on 11 May 2024 (UTC)", options=labels, value=labels[default_t], key=f"time_{region}",
-        help="5-minute steps. Default is about 21 local time in the box."))
+        help="5-minute steps. Default is about 21 local time in the box. Each new time refits the model."))
     when = DAY0 + pd.Timedelta(minutes=5 * step)
     st.markdown(f"**{when:%H:%M} UTC** (≈ {(when + pd.Timedelta(hours=np.mean(mapviz.BOXES[region][1]) / 15)):%H:%M} local)")
+    layer = st.radio("Map layer", list(mapviz.LAYERS), help="\n\n".join(
+        f"**{n}:** {v['about']}" for n, v in mapviz.LAYERS.items()))
+    show_rx = st.checkbox("Show receivers", value=True)
+
+    st.divider()
+    st.header("New receivers")
+    options = [p for p in placement.POLICIES if p != "none"]
+    policy = st.selectbox("Placement policy", options, index=options.index("farthest_point"), format_func=policy_name,
+                          help="Candidates are 1° cells on land or an inhabited island, never open ocean.")
+    k = st.slider("Budget: new receivers (k)", 1, 10, 5)
+    show_after = st.checkbox("Map uncertainty after adding them", value=False,
+                             help="Applies to the Uncertainty layer. Same colour scale as before, so the drop is visible.")
+
+    st.divider()
+    st.header("Data-loss test")
+    share = st.select_slider("Hide measured blocks", options=[0, 25, 50, 75], value=0, format_func=lambda v: f"{v}%",
+                             help="Hides whole 4° × 4° blocks of measured cells inside the box, refits the model "
+                                  "without them, and scores it on the hidden cells. The TEC file is a grid, not one "
+                                  "record per receiver, so hidden blocks stand in for lost stations.") / 100
+    seed = st.number_input("Seed", min_value=0, max_value=99, value=0,
+                           help="Used by the random policy and to choose the hidden blocks.")
     st.divider()
     st.caption("All data is real: Madrigal GNSS TEC for 11 May 2024. Nothing on this page is synthetic.")
 
-sites = load_sites()
-blat, blon, cube = load_box_tec(region)
-snap = cube[:, :, step]
-n_cells = snap.size
-n_data = int(np.isfinite(snap).sum())
+try:
+    sites = load_sites()
+    snap = snapshot(region, step)
+    sc = scenario(region, step, share, int(seed))
+except Exception as e:  # show a readable error instead of a traceback
+    st.error(f"Could not build the map for {region} at {when:%H:%M} UTC: {e}")
+    st.stop()
+
+ds, post, model = sc["ds"], sc["post"], sc["model"]
+lat, lon = snap["lat"], snap["lon"]
+existing = receivers_in_reach(sites, region)
+picks = suggest(policy, region, k, int(seed), model, existing)
+idx = post.cell_index(picks["lat"], picks["lon"]) if len(picks) else ()
+before, after = post.reducible_std(), post.reducible_std(idx)
 inside = mapviz.in_box(sites, mapviz.BOXES[region])
 
-tab_map, tab_unc, tab_place, tab_bench, tab_data = st.tabs(
-    ["Network map", "Uncertainty", "Placement", "Benchmark", "Data & sources"])
+tab_map, tab_bench, tab_data = st.tabs(["Map", "Benchmark", "Data & limits"])
 
 with tab_map:
-    rarely = int((np.isfinite(cube).mean(axis=2) < 0.1).sum())
-    c1, c2, c3 = st.columns(3)
+    c1, c2, c3, c4 = st.columns(4)
     c1.metric("Receivers in box", f"{int(inside.sum())}")
-    c2.metric("Cells with data now", f"{100 * n_data / n_cells:.0f}%",
-              help=f"{n_data} of {n_cells} map cells (1° × 1°) have a measurement at {when:%H:%M} UTC.")
-    c3.metric("Rarely observed cells", f"{100 * rarely / n_cells:.0f}%",
-              help=f"{rarely} of {n_cells} cells have data less than 10% of the day: the blind spots.")
+    cov = ds["coverage"].values
+    c2.metric("Cells with data now", f"{100 * cov.mean():.0f}%",
+              help=f"{int(cov.sum())} of {cov.size} cells (1° × 1°) have a measurement at {when:%H:%M} UTC"
+                   + (", after hiding blocks for the data-loss test." if share else "."))
+    c3.metric("Mean uncertainty now", f"{before.mean():.1f} TECU",
+              help=f"Mean reducible std over the box. The noise floor ({model.noise_sd:.1f} TECU) is left out: "
+                   "receivers cannot reduce it.")
+    c4.metric(f"With {k} new receivers", f"{after.mean():.1f} TECU",
+              delta=f"{100 * (after.mean() / before.mean() - 1):.1f}%", delta_color="inverse",
+              help=f"{policy_name(policy)} placement. Each new receiver is treated as one more measurement at its "
+                   "cell; the Gaussian process gives the new uncertainty without refitting.")
+
+    values = {"Estimate": ds["mean"].values, "Uncertainty": after if show_after else before,
+              "Coverage": cov.astype(float), "Blind-spot score": ds["blindspot"].values}[layer]
+    zmax = {"Estimate": float(np.nanpercentile(snap["cube"], 99.5)), "Uncertainty": float(before.max())}.get(layer)
     lons, lats = equator(region)
-    st.plotly_chart(mapviz.station_map(sites, region, lons, lats), width="stretch",
-                    config={"scrollZoom": False, "displaylogo": False})
-    st.caption("Dark dots: receivers inside the box. Grey: outside. Dashed orange: magnetic (dip) equator, "
-               "where the equatorial ionization anomaly is centred.")
+    fig = mapviz.layer_map(sites, region, lat, lon, values, layer, geojson=geojson(region),
+                           equator_lon=lons, equator_lat=lats, zmax=zmax, suggested=picks,
+                           hidden=sc["hidden"] if share else None, show_receivers=show_rx)
+    st.plotly_chart(fig, width="stretch", config={"scrollZoom": False, "displaylogo": False})
+    note = mapviz.LAYERS[layer]["about"]
+    if layer == "Uncertainty":
+        note += (f" Showing it **after** adding the {k} suggested receivers." if show_after else
+                 " Tick *Map uncertainty after adding them* in the sidebar to see the drop.")
+    st.caption(f"{note} Stars: suggested new receivers in pick order. Dark dots: receivers. "
+               "Dashed orange: magnetic (dip) equator, where the equatorial ionization anomaly is centred.")
 
-with tab_unc:
-    st.info("Reconstruction and uncertainty map: arrives with the GPR model (#19, #22).")
+    if sc["scores"]:
+        s = sc["scores"]
+        st.subheader("Data-loss test: how good is the map where data was hidden?")
+        d1, d2, d3, d4 = st.columns(4)
+        d1.metric("Hidden cells scored", f"{s['n']}")
+        d2.metric("Error (MAE / RMSE)", f"{s['mae']:.1f} / {s['rmse']:.1f} TECU")
+        d3.metric("Truth within 1σ", f"{100 * s['cov_1sigma']:.0f}%", help="Honest uncertainty gives about 68%.")
+        d4.metric("Truth within 2σ", f"{100 * s['cov_2sigma']:.0f}%", help="Honest uncertainty gives about 95%.")
+        st.caption("Below 68% / 95% means the map is over-confident where data was lost; above means too cautious.")
 
-with tab_place:
-    st.info("Suggested receiver sites: arrives with the placement policies (#28, #29). "
-            "Random and farthest-point baselines are ready in `placement.py`.")
+    if len(picks):
+        st.subheader(f"Suggested sites: {policy_name(policy)}, k = {k}")
+        flat_b, flat_a = before.ravel()[idx], after.ravel()[idx]
+        st.dataframe(pd.DataFrame({
+            "Pick": picks["rank"], "Where": picks["place"], "Lat": picks["lat"].astype(int),
+            "Lon": picks["lon"].astype(int), "Nearest receiver (km)": picks["km_to_receiver"].round(0).astype(int),
+            "Uncertainty at site now (TECU)": flat_b.round(1), f"After all {k} (TECU)": flat_a.round(1)}),
+            hide_index=True, width="stretch")
 
 with tab_bench:
-    st.info("Benchmark scorecard: arrives with the experiment runner (#26, #33). Scores come from `evaluation.py`.")
+    st.subheader(f"Which placement reduces uncertainty most? (k = {k})")
+    scores = policy_scores(region, step, share, int(seed), k)
+    scores["name"] = scores["policy"].map(policy_name)
+    now = float(scores.loc[scores["policy"] == "none", "mean"].iloc[0])
+    rand = scores.loc[scores["policy"] == "random", "mean"]
+    bar = go.Figure(go.Bar(
+        x=scores["name"], y=scores["mean"], width=0.5,
+        marker=dict(color=[GREY if p == "none" else BLUE for p in scores["policy"]], line=dict(width=0)),
+        error_y=dict(type="data", array=scores["sd"].fillna(0), visible=True, color=MUTED, thickness=1.5, width=6),
+        text=[f"{v:.2f}" for v in scores["mean"]], textposition="outside",
+        hovertemplate="%{x}: %{y:.2f} TECU<extra></extra>"))
+    bar.update_layout(height=380, barcornerradius=4, margin=dict(l=0, r=0, t=10, b=0),
+                      yaxis=dict(title="Mean reducible std in the box (TECU)", rangemode="tozero",
+                                 zeroline=True, zerolinecolor=MUTED),
+                      showlegend=False)
+    st.plotly_chart(bar, width="stretch", config={"displaylogo": False})
+    st.caption(f"Lower is better. Random is the mean over {len(RANDOM_SEEDS)} seeds (error bar: ±1 standard deviation "
+               "across seeds). Every policy picks from the same land and island cells. Computed from the Gaussian "
+               f"process at {when:%H:%M} UTC" + (f", with {int(100 * share)}% of blocks hidden." if share else "."))
+
+    card = pd.DataFrame({
+        "Policy": scores["name"], "Mean uncertainty (TECU)": scores["mean"].round(2),
+        "Change vs now": [f"{100 * (v / now - 1):+.1f}%" for v in scores["mean"]],
+        "Change vs random": [f"{100 * (v / rand.iloc[0] - 1):+.1f}%" if len(rand) else "" for v in scores["mean"]],
+        "Runs": scores["runs"]})
+    st.markdown("**Before / after scorecard**")
+    st.dataframe(card, hide_index=True, width="stretch")
+
+    st.markdown("**Error benchmark (MAE, RMSE, calibration on held-out blocks)**")
+    files = benchmark_files()
+    if files:
+        latest = files[-1]
+        st.caption(f"From `{latest}`")
+        st.dataframe(pd.read_csv(latest), hide_index=True, width="stretch")
+    else:
+        st.info("The error benchmark (#32) adds measured errors for each policy on held-out blocks. "
+                "It shows here once a run saves `results/<run_id>/metrics.csv`.")
 
 with tab_data:
     st.markdown(
-        "- **TEC:** Madrigal GNSS TEC, binned 1° × 1° × 5 min (`gps240511g.003.hdf5`), 11 May 2024.\n"
+        "- **TEC:** Madrigal GNSS TEC, binned 1° × 1° × 5 min (`gps240511g.003.hdf5`), 11 May 2024. "
+        "Quality rule: drop cells with dtec > 5 TECU and 3 × 3 spikes > 25 TECU from the neighbour median.\n"
         "- **Receivers:** Madrigal site list (`site_20240511.002.h5`).\n"
+        "- **Model:** Gaussian process, Matérn 3/2 + white noise, fitted per time step on the box plus a 5° margin.\n"
+        "- **Candidate sites:** land (Natural Earth 1:110m) and listed inhabited islands, never open ocean.\n"
         "- **Dip equator:** IGRF via `ppigrf`, 350 km, 11 May 2024.\n"
-        "- Data citation: Anthea Coster, MIT/Haystack Observatory. (2024) Data from the CEDAR Madrigal database.\n\n"
-        "Full provenance, checksums and references are in the repository README.")
+        "- Data citation: Anthea Coster, MIT/Haystack Observatory. (2024) Data from the CEDAR Madrigal database.")
+    st.markdown("**What this does not show**")
+    st.markdown(
+        "- The uncertainty scorecard is the model's own estimate, not a measured error. Near the magnetic equator "
+        "by day the model is over-confident (about 63% of held-out truth inside 1σ instead of 68%).\n"
+        "- Hidden blocks stand in for lost receivers: the TEC file is a grid, not one record per receiver.\n"
+        "- One storm day, two regions. Results for other days are not tested.\n\n"
+        "Full provenance, checksums, method and limitations are in the repository README.")
