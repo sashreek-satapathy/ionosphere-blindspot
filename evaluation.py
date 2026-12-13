@@ -50,11 +50,12 @@ def score(truth, mean, std=None) -> dict:
     return out
 
 
-def summarize(rows) -> pd.DataFrame:
+def summarize(rows, by=("policy", "k")) -> pd.DataFrame:
     """Summarise per-run scores ({policy, k, seed, mae, rmse, ...} dicts) into one row per
-    (policy, k): mean and std of each score across seeds, plus the number of runs."""
+    group (default: policy, k): mean and std of each score across seeds, plus the number of runs."""
     df = pd.DataFrame(rows)
+    by = list(by)
     metrics = [c for c in ("mae", "rmse", "cov_1sigma", "cov_2sigma") if c in df]
-    out = df.groupby(["policy", "k"])[metrics].agg(["mean", "std"])
-    out[("runs", "")] = df.groupby(["policy", "k"]).size()
+    out = df.groupby(by)[metrics].agg(["mean", "std"])
+    out[("runs", "")] = df.groupby(by).size()
     return out
