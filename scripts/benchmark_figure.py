@@ -26,7 +26,7 @@ INK, MUTED, GRID = "#191919", "#666666", "#e6e6e6"
 COLOURS = {"none": "#8c8c8c", "random": "#257de0", "farthest_point": "#f47230", "greedy_variance": "#00b894"}
 NAMES = {"none": "No new receivers", "random": "Random (20 seeds)", "farthest_point": "Farthest point",
          "greedy_variance": "Greedy (uncertainty)"}
-K = 5
+K = 10
 OFFSET = {"random": -3, "farthest_point": 0, "greedy_variance": 3}  # side by side error bars
 
 
