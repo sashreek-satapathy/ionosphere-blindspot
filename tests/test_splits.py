@@ -1,4 +1,4 @@
-"""From the repository root run python -m unittest -v test_splits."""
+"""Run from the repository root: python -m pytest tests/test_splits.py"""
 import unittest
 
 import h5py
