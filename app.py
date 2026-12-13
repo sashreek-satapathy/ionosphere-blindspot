@@ -31,6 +31,9 @@ VIEW = placement.VIEW_KM  # a new receiver sees every cell within 536 km (30 deg
 POLICY_NAMES = {"none": "No new receivers", "random": "Random", "farthest_point": "Farthest point",
                 "greedy_variance": "Greedy (uncertainty)"}
 INK, MUTED, BLUE, GREY = mapviz.INK, mapviz.MUTED, mapviz.BLUE, "#b3b3b3"
+# One colour per policy, fixed by identity (same as docs/figures/benchmark-11may2024.png)
+POLICY_COLOURS = {"none": GREY, "random": "#257de0", "farthest_point": "#f47230", "greedy_variance": "#00b894"}
+TRACKED_BENCHMARK = Path("docs/benchmark")  # committed copy of the latest run, for a fresh clone
 
 st.set_page_config(page_title="Ionosphere Blindspot", layout="wide")
 
@@ -140,8 +143,17 @@ def policy_scores(region: str, step: int, share: float, seed: int, k: int) -> pd
     return pd.DataFrame(rows)
 
 
-def benchmark_files():
-    return sorted(RESULTS.glob("*/metrics.csv")) if RESULTS.exists() else []
+def benchmark_run() -> Path | None:
+    """Newest local run in results/, else the committed copy in docs/benchmark/."""
+    runs = sorted(p.parent for p in RESULTS.glob("*/metrics.csv")) if RESULTS.exists() else []
+    if runs:
+        return runs[-1]
+    return TRACKED_BENCHMARK if (TRACKED_BENCHMARK / "metrics.csv").exists() else None
+
+
+def run_label(run: Path) -> str:
+    rid = run / "RUN_ID"
+    return rid.read_text().strip() if rid.exists() else run.name
 
 
 # ---------------------------------------------------------------- page
@@ -269,7 +281,7 @@ with tab_bench:
     rand = scores.loc[scores["policy"] == "random", "mean"]
     bar = go.Figure(go.Bar(
         x=scores["name"], y=scores["mean"], width=0.5,
-        marker=dict(color=[GREY if p == "none" else BLUE for p in scores["policy"]], line=dict(width=0)),
+        marker=dict(color=[POLICY_COLOURS.get(p, BLUE) for p in scores["policy"]], line=dict(width=0)),
         error_y=dict(type="data", array=scores["sd"].fillna(0), visible=True, color=MUTED, thickness=1.5, width=6),
         text=[f"{v:.2f}" for v in scores["mean"]], textposition="outside",
         hovertemplate="%{x}: %{y:.2f} TECU<extra></extra>"))
@@ -291,15 +303,43 @@ with tab_bench:
     st.markdown("**Before / after scorecard**")
     st.dataframe(card, hide_index=True, width="stretch")
 
-    st.markdown("**Error benchmark (MAE, RMSE, calibration on held-out blocks)**")
-    files = benchmark_files()
-    if files:
-        latest = files[-1]
-        st.caption(f"From `{latest}`")
-        st.dataframe(pd.read_csv(latest), hide_index=True, width="stretch")
+    st.subheader("Measured error after losing receivers")
+    run = benchmark_run()
+    if run is None:
+        st.info("No benchmark run yet. Run `python benchmark.py` (about 3 minutes) and reload.")
     else:
-        st.info("The error benchmark (#32) adds measured errors for each policy on held-out blocks. "
-                "It shows here once a run saves `results/<run_id>/metrics.csv`.")
+        bm = pd.read_csv(run / "metrics.csv")
+        kb = min(bm["k"].unique(), key=lambda v: abs(v - k))
+        bm = bm[bm["case"].str.startswith(region) & (bm["k"] == kb)]
+        st.caption(f"Run `{run_label(run)}` (`python benchmark.py`). A share of the receivers inside the box is "
+                   f"removed, then {kb} new receivers are placed by each policy and reveal the held-out data within "
+                   f"{VIEW:.0f} km. Error is measured on final-test 4° blocks that are never revealed; 20 seeds. "
+                   + ("" if kb == k else f"Showing k = {kb}, the nearest budget in the run."))
+        cols = st.columns(bm["case"].nunique())
+        for col, (case, d) in zip(cols, bm.groupby("case", sort=False)):
+            f = go.Figure()
+            for p in [p for p in placement.POLICIES if p in set(d["policy"])]:
+                e = d[d["policy"] == p].sort_values("removal")
+                f.add_trace(go.Scatter(
+                    x=100 * e["removal"], y=e["mae_mean"], mode="lines+markers", name=policy_name(p),
+                    line=dict(color=POLICY_COLOURS.get(p, BLUE), width=2, dash="dash" if p == "none" else "solid"),
+                    marker=dict(size=8), customdata=e[["mae_vs_none", "beats_none_share"]].to_numpy(),
+                    hovertemplate=(f"{policy_name(p)}<br>%{{x:.0f}}% removed: MAE %{{y:.2f}} TECU"
+                                   + ("" if p == "none" else "<br>vs no new receivers: %{customdata[0]:+.2f} TECU"
+                                      "<br>better in %{customdata[1]:.0%} of seeds") + "<extra></extra>")))
+            f.update_layout(title=dict(text=case, font=dict(size=14)), height=340, margin=dict(l=0, r=0, t=40, b=0),
+                            xaxis=dict(title="Receivers removed (%)", tickvals=[0, 25, 50, 75]),
+                            yaxis=dict(title="MAE on held-out cells (TECU)"), legend=dict(orientation="h", y=-0.3))
+            col.plotly_chart(f, width="stretch", config={"displaylogo": False})
+        table = bm.assign(
+            Case=bm["case"], Removed=(100 * bm["removal"]).round().astype(int).astype(str) + "%",
+            Policy=bm["policy"].map(policy_name), MAE=bm["mae_mean"].round(2),
+            **{"vs no new receivers": bm["mae_vs_none"].map(lambda v: f"{v:+.2f}").where(bm["policy"] != "none", ""),
+               "Better than none in": bm["beats_none_share"].map(lambda v: f"{v:.0%}").where(bm["policy"] != "none", ""),
+               "Within 1σ": bm["cov_1sigma_mean"].map(lambda v: f"{v:.0%}"),
+               "Within 2σ": bm["cov_2sigma_mean"].map(lambda v: f"{v:.0%}")})
+        st.dataframe(table[["Case", "Removed", "Policy", "MAE", "vs no new receivers", "Better than none in",
+                            "Within 1σ", "Within 2σ"]], hide_index=True, width="stretch")
 
 with tab_data:
     st.markdown(
