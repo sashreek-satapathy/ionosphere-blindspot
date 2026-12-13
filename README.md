@@ -5,7 +5,7 @@
 
 **Event studied: the 10–11 May 2024 geomagnetic superstorm ("Gannon" storm). Main data day: 11 May 2024.** Not December 2024.
 
-**Problem (one sentence):** The low-latitude ionosphere, where GNSS is disrupted most during storms like May 2024, is the least-observed on Earth, and nobody publishes an open, tested way to decide where new receivers would close those blind spots.
+**Problem (one sentence):** Low-latitude GNSS coverage is sparse in places where storm-time ionospheric structure matters; this prototype tests, on one real storm day, how to map that uncertainty and compare candidate receiver placements.
 
 **How it connects to the kickoff phrase:** The May 2024 superstorm made headlines when GPS guidance failed on farms mid-planting, then the news moved on with no fix in place. We find the ionospheric blind spots that storm exposed, in real data over Brazil (test bench) and India (application), and show where new receivers would close them.
 
@@ -52,21 +52,31 @@
 
 ## 1. Why does this matter?
 
+GNSS signals pass through the ionosphere, so storm-time changes in total electron content can degrade positioning and guidance. The May 2024 superstorm brought this risk into public view when farmers reported compromised GPS guidance. A map based only on the locations where measurements exist can hide the difference between observed and inferred regions.
+
+This project makes that distinction visible. We use measured TEC over Brazil, where the network supports a blocked holdout test, and India, where coverage is sparse. The app shows estimated TEC, model uncertainty, observed coverage, and a blind-spot score, then compares hypothetical receiver placements. It is a one-day research prototype, not a real-time warning system or a substitute for operational ionospheric products.
+
 ## 2. Who else is working on it?
 
-| Work | What it already does | What we test that it doesn't, in this form |
+These products and models address ionospheric mapping, assimilation, or scintillation. They are context and prior work, not direct competitors to a small, event-specific receiver-placement experiment.
+
+| Work | What it already does | What we test alongside it |
 |---|---|---|
-| NASA CCMC ITMAP | | |
-| JPL GIM / GAIM | | |
-| IGS ionosphere products | | |
-| USU-GAIM | | |
-| WBMOD | | |
+| [NASA CCMC ITMAP](https://ccmc.gsfc.nasa.gov/tools/ITMAP/) | Provides an interactive view of ionospheric model and data products. | A reproducible holdout test of sparse observations and candidate receiver additions for one storm day. |
+| [JPL GIM / GAIM](https://www.jpl.nasa.gov/go/iono/) | Produces global ionospheric maps and model-based estimates. | How uncertainty and coverage vary across two selected low-latitude regions, with receiver-loss tests. |
+| [IGS ionosphere products](https://igs.org/products/) | Provides global ionosphere products derived from GNSS observations for geodetic use. | A comparison of placement policies using held-out 4° blocks kept out of training and placement selection. |
+| [USU-GAIM](https://ccmc.gsfc.nasa.gov/models/USU-GAIM~2.4.3/) | Assimilates observations into a physics-based global assimilation model. | A lightweight Gaussian-process reconstruction and explicitly bounded counterfactual placement experiment. |
+| [WBMOD](https://ccmc.gsfc.nasa.gov/models/WBMOD~17/) | Models scintillation effects associated with ionospheric irregularities. | TEC observability and receiver placement; this project does not claim to model scintillation or replace WBMOD. |
 
 ## 3. Why is 24 hours enough?
 
+The goal is a focused prototype, not a global operational service. The study is deliberately bounded to one public storm-day dataset, two regions, three representative time snapshots in the reported benchmark, and four placement policies. The processing, model, tests, benchmark runner, checksums, and app are in this repository; the raw files are obtainable from Madrigal or the linked team mirror.
+
+The existing benchmark evaluates 1,920 policy/case combinations over 20 seeds and takes about seven minutes on a laptop. That makes a full rerun practical within a hackathon day once the raw files are available. The limited time is not evidence that the scientific question is fully settled: the limitations below describe the event, spatial resolution, model calibration, and idealized receiver-footprint assumptions.
+
 ## Demo
 
-- Video (2–3 min): _link_
+- Video: not yet recorded; see [issue #41](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues/41).
 - Live app: run locally with `streamlit run app.py` (needs the raw files in `data/raw/`, see Data and provenance).
 
 What the app shows, for Brazil or India at any 5-minute step on 11 May 2024:
@@ -298,10 +308,9 @@ We are all tech leads: everyone codes and reviews. Science is led by Sashreek an
 
 ## AI tools used
 
-_The rules ask every team to say which AI tools were used and how. List each tool and what it was used for._
-
 | Tool | Used for |
 |---|---|
+| GitHub Copilot | Assisted with the Streamlit layout and README edits in this contribution. No scientific results or benchmark values were generated by AI. |
 
 ## Pre-existing code declaration
 
