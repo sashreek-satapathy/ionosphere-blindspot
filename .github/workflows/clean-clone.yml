@@ -1,0 +1,77 @@
+name: Clean clone on a second machine
+
+# Issue #40. A fresh Linux machine clones the repository, installs the tested versions,
+# downloads the data from the team mirror, checks the checksums, runs the tests and the
+# full benchmark, and compares every run with the committed results in docs/benchmark/.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "*.py"
+      - "scripts/**"
+      - "tests/**"
+      - "requirements*.txt"
+      - "data/SHA256SUMS"
+      - ".github/workflows/clean-clone.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  clean-clone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install the tested versions
+        run: pip install -r requirements-lock.txt
+
+      - name: Tests before the data is there
+        run: python -m pytest -q
+
+      - name: Download the data from the team mirror
+        run: |
+          pip install gdown
+          gdown --folder "https://drive.google.com/drive/folders/1g-Ub9JXVrjwF3DM3cIOUgIESdY-LfFmK" -O download
+          mkdir -p data/raw
+          find download -type f -exec mv {} data/raw/ \;
+          ls -l data/raw
+
+      - name: Check the data checksums
+        working-directory: data
+        run: sha256sum -c SHA256SUMS
+
+      - name: Tests with the data
+        run: python -m pytest -q
+
+      - name: Data check
+        run: python scripts/data_check.py
+
+      - name: Full benchmark
+        run: python benchmark.py --out ci-results 2>&1 | tee benchmark.log
+
+      - name: Compare with the committed run
+        run: |
+          set +e
+          python scripts/compare_runs.py docs/benchmark ci-results/*/ > compare.md
+          status=$?
+          cat compare.md
+          { echo "## Benchmark on a clean Linux machine vs the committed run"; echo; cat compare.md; } >> "$GITHUB_STEP_SUMMARY"
+          exit $status
+
+      - name: Keep the logs and results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: clean-clone-results
+          path: |
+            ci-results/
+            benchmark.log
+            compare.md
+            docs/figures/storm-data-check-11may2024.png
