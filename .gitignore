@@ -6,11 +6,12 @@ venv/
 .DS_Store
 .ipynb_checkpoints/
 data/raw/
+data/processed/
 *.nc
 *.rnx
 *.crx
 *.Z
 *.gz
 results/
-.streamlit/secrets.toml
 outputs/
+.streamlit/secrets.toml

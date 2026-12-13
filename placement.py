@@ -4,7 +4,12 @@ Every policy returns the chosen candidate sites as a DataFrame in the order they
 were picked, with a `rank` column (1 = first pick). Candidate and existing sites are
 DataFrames with `lat` and `lon` columns in degrees.
 
+Candidates (issue #30): new receivers go on land or on an inhabited island, never in open
+ocean. `candidate_cells(region)` returns those 1 deg cells; build them once with
+scripts/make_candidate_cells.py (Natural Earth 1:110m land + a hand-made island list).
+
 Baselines (issue #31):
+  - none:                  no added stations (the current network)
   - random_sites:          k candidates drawn uniformly at random (seeded)
   - farthest_point_sites:  repeatedly pick the candidate farthest from every existing
                            and already-chosen site (fills the biggest gap first)
@@ -12,10 +17,13 @@ Baselines (issue #31):
 The model-based greedy variance-reduction policy (issue #28) is added here too, so all
 policies share the same output format and the benchmark can loop over POLICIES.
 """
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 
 EARTH_RADIUS_KM = 6371.0
+CANDIDATE_FILE = Path(__file__).resolve().parent / "data" / "candidate_cells.csv"
 
 
 def haversine_km(lat1, lon1, lat2, lon2):
@@ -25,6 +33,22 @@ def haversine_km(lat1, lon1, lat2, lon2):
     dlmb = np.radians(np.asarray(lon2) - np.asarray(lon1))
     a = np.sin(dphi / 2) ** 2 + np.cos(p1) * np.cos(p2) * np.sin(dlmb / 2) ** 2
     return 2 * EARTH_RADIUS_KM * np.arcsin(np.sqrt(np.clip(a, 0.0, 1.0)))
+
+
+def candidate_cells(region: str, pool: pd.DataFrame | None = None) -> pd.DataFrame:
+    """1 deg cells where a new receiver can go: any land in the cell, or a listed island.
+
+    Returns lat, lon, land_fraction, country, island. With `pool` (any DataFrame with lat/lon,
+    e.g. the cells that have reference data in the benchmark), returns the rows of `pool` that
+    are candidate cells, keeping the pool's own columns.
+    """
+    cells = pd.read_csv(CANDIDATE_FILE, keep_default_na=False)
+    cells = cells[(cells["region"] == region) & cells["candidate"]].drop(columns=["region", "candidate"])
+    if pool is None:
+        return cells.reset_index(drop=True)
+    keys = set(zip(cells["lat"].round().astype(int), cells["lon"].round().astype(int)))
+    keep = [(int(round(a)), int(round(b))) in keys for a, b in zip(pool["lat"], pool["lon"])]
+    return pool[keep].reset_index(drop=True)
 
 
 def _ranked(candidates: pd.DataFrame, order) -> pd.DataFrame:
@@ -76,6 +100,7 @@ def select_sites(policy: str, candidates: pd.DataFrame, existing: pd.DataFrame, 
 
 # name -> function(candidates, existing, k, seed, model) returning ranked sites
 POLICIES = {
+    "none": lambda candidates, existing, k, seed, model=None: _ranked(candidates, []),
     "random": lambda candidates, existing, k, seed, model=None: random_sites(candidates, k, seed),
     "farthest_point": lambda candidates, existing, k, seed, model=None:
         farthest_point_sites(candidates, existing, k, seed),

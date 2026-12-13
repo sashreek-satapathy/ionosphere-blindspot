@@ -3,6 +3,7 @@ import pandas as pd
 import pytest
 
 from evaluation import EXPECTED_COVERAGE, coverage, mae, rmse, score, summarize
+import placement
 from placement import farthest_point_sites, haversine_km, random_sites, select_sites
 
 
@@ -69,3 +70,27 @@ def test_score_and_summarize():
     out = summarize(rows)
     assert out.loc[("random", 3), ("mae", "mean")] == pytest.approx(1.5)
     assert out.loc[("random", 3), ("runs", "")] == 4
+
+
+def test_candidates_are_land_or_island_never_open_ocean():
+    br = placement.candidate_cells("Brazil")
+    cells = set(zip(br.lat, br.lon))
+    assert (-16, -48) in cells            # Brasilia, inland
+    assert (-4, -32) in cells             # Fernando de Noronha, island-only cell
+    assert (-35, -30) not in cells        # open South Atlantic
+    assert ((br.land_fraction > 0) | (br.island != "")).all()
+    india = placement.candidate_cells("India")
+    assert (11, 73) in set(zip(india.lat, india.lon))      # Kavaratti, Lakshadweep
+    assert (15, 88) not in set(zip(india.lat, india.lon))  # open Bay of Bengal
+
+
+def test_candidate_filter_keeps_pool_columns():
+    pool = pd.DataFrame({"lat": [-16.0, -35.0], "lon": [-48.0, -30.0], "vtec": [20.0, 30.0]})
+    out = placement.candidate_cells("Brazil", pool)
+    assert list(out.columns) == ["lat", "lon", "vtec"] and out.vtec.tolist() == [20.0]
+
+
+def test_no_add_baseline_selects_nothing():
+    cands = pd.DataFrame({"lat": [0.0, 1.0], "lon": [0.0, 1.0]})
+    out = placement.select_sites("none", cands, None, k=5, seed=0)
+    assert len(out) == 0 and "rank" in out.columns

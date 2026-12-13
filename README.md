@@ -12,15 +12,15 @@
 ## Progress
 
 <!-- PROGRESS:START -->
-![progress](https://img.shields.io/badge/progress-19%25-red)
+![progress](https://img.shields.io/badge/progress-35%25-orange)
 
-**Overall:** `████░░░░░░░░░░░░░░░░` **19%** — 7 of 37 tasks done
+**Overall:** `███████░░░░░░░░░░░░░` **35%** — 13 of 37 tasks done
 
 | Milestone | Progress | Done |
 |---|---|---|
-| [H0 · Kickoff & freeze problem](https://github.com/sashreek-satapathy/ionosphere-blindspot/milestone/1) | `████████░░░░` 67% | 2/3 |
+| [H0 · Kickoff & freeze problem](https://github.com/sashreek-satapathy/ionosphere-blindspot/milestone/1) | `████████████` 100% | 3/3 |
 | [H1 · Feasibility gate](https://github.com/sashreek-satapathy/ionosphere-blindspot/milestone/2) | `████████░░░░` 67% | 2/3 |
-| [H10 · Placement optimizer](https://github.com/sashreek-satapathy/ionosphere-blindspot/milestone/7) | `░░░░░░░░░░░░` 0% | 0/3 |
+| [H10 · Placement optimizer](https://github.com/sashreek-satapathy/ionosphere-blindspot/milestone/7) | `████░░░░░░░░` 33% | 1/3 |
 | [H12 · Baselines & evaluation](https://github.com/sashreek-satapathy/ionosphere-blindspot/milestone/8) | `░░░░░░░░░░░░` 0% | 0/3 |
 | [H14 · Scientific audit](https://github.com/sashreek-satapathy/ionosphere-blindspot/milestone/9) | `░░░░░░░░░░░░` 0% | 0/2 |
 | [H16 · Polish core flow](https://github.com/sashreek-satapathy/ionosphere-blindspot/milestone/10) | `░░░░░░░░░░░░` 0% | 0/3 |
@@ -28,25 +28,25 @@
 | [H2 · Data pipeline & first map](https://github.com/sashreek-satapathy/ionosphere-blindspot/milestone/3) | `█████████░░░` 75% | 3/4 |
 | [H20 · Demo & Q&A](https://github.com/sashreek-satapathy/ionosphere-blindspot/milestone/12) | `░░░░░░░░░░░░` 0% | 0/2 |
 | [H22 · Freeze & submit](https://github.com/sashreek-satapathy/ionosphere-blindspot/milestone/13) | `░░░░░░░░░░░░` 0% | 0/2 |
-| [H4 · Reconstruction](https://github.com/sashreek-satapathy/ionosphere-blindspot/milestone/4) | `░░░░░░░░░░░░` 0% | 0/4 |
-| [H6 · Uncertainty & blind spots](https://github.com/sashreek-satapathy/ionosphere-blindspot/milestone/5) | `░░░░░░░░░░░░` 0% | 0/3 |
+| [H4 · Reconstruction](https://github.com/sashreek-satapathy/ionosphere-blindspot/milestone/4) | `██████░░░░░░` 50% | 2/4 |
+| [H6 · Uncertainty & blind spots](https://github.com/sashreek-satapathy/ionosphere-blindspot/milestone/5) | `████████░░░░` 67% | 2/3 |
 | [H8 · Masking experiment](https://github.com/sashreek-satapathy/ionosphere-blindspot/milestone/6) | `░░░░░░░░░░░░` 0% | 0/3 |
 
 | Owner | Progress | Done | Open tasks |
 |---|---|---|---|
-| Sashreek | `███░░░░░░░░░` 25% | 3/12 | [view](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues?q=is%3Aopen+label%3Aowner%3Asashreek) |
-| Logan | `███░░░░░░░░░` 25% | 3/12 | [view](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues?q=is%3Aopen+label%3Aowner%3Alogan) |
-| Prithwijit | `█░░░░░░░░░░░` 7% | 1/15 | [view](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues?q=is%3Aopen+label%3Aowner%3Aprithwijit) |
+| Sashreek | `█████░░░░░░░` 42% | 5/12 | [view](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues?q=is%3Aopen+label%3Aowner%3Asashreek) |
+| Logan | `██████░░░░░░` 50% | 6/12 | [view](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues?q=is%3Aopen+label%3Aowner%3Alogan) |
+| Prithwijit | `██░░░░░░░░░░` 13% | 2/15 | [view](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues?q=is%3Aopen+label%3Aowner%3Aprithwijit) |
 | Rudra | `███░░░░░░░░░` 21% | 3/14 | [view](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues?q=is%3Aopen+label%3Aowner%3Arudra) |
 
 | Epic | Status |
 |---|---|
 | ✅ [#1 EPIC · Science & data decision](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues/1) | 3/3 |
-| 🔄 [#2 EPIC · Model & uncertainty](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues/2) | 1/4 |
+| ✅ [#2 EPIC · Model & uncertainty](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues/2) | 4/4 |
 | ⬜ [#3 EPIC · Optimizer & benchmark](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues/3) | 0/4 |
-| ⬜ [#4 EPIC · Platform & integration](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues/4) | 0/8 |
+| 🔄 [#4 EPIC · Platform & integration](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues/4) | 1/8 |
 | 🔄 [#5 EPIC · Streamlit app](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues/5) | 2/8 |
-| 🔄 [#6 EPIC · Validation & claims](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues/6) | 1/5 |
+| 🔄 [#6 EPIC · Validation & claims](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues/6) | 3/5 |
 | ⬜ [#7 EPIC · Demo & submission](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues/7) | 0/5 |
 <!-- PROGRESS:END -->
 
@@ -107,6 +107,8 @@ Save the three files in `data/raw/` and check them with `shasum -a 256 data/raw/
 - Anthea Coster, MIT/Haystack Observatory. (2024) Data from the CEDAR Madrigal database. Available from https://w3id.org/cedar?experiment_list=experiments4/2024/gps/11may24&file_list=site_20240511.002.h5
 - Anthea Coster, MIT/Haystack Observatory. (2024) Data from the CEDAR Madrigal database. Available from https://w3id.org/cedar?experiment_list=experiments4/2024/gps/11may24&file_list=roti_132_2024.h5
 
+**Land and islands for candidate sites:** `data/candidate_cells.csv` (committed) marks which 1° cells can host a new receiver. Land comes from Natural Earth 1:110m Admin 0 countries (public domain, https://www.naturalearthdata.com/), read from the copy bundled with the `pyogrio` package. Islands too small for that scale (Fernando de Noronha, Lakshadweep, Andaman and Nicobar, Maldives and others) are listed by hand in `scripts/make_candidate_cells.py`, which rebuilds the file (`pip install geopandas pyogrio` first; only that script needs them).
+
 ### Data check (hour 1)
 
 `python scripts/data_check.py` reproduces these numbers and the figure below.
@@ -128,11 +130,48 @@ What we can and cannot say from this:
 - Over Brazil, irregularities were widespread through the storm night and lasted until about 06 local time. ROTI is only measured where receivers are, so the irregularity map is itself limited by coverage.
 - We have not compared with a quiet May night, so we do not claim how much of this the storm caused. Published studies disagree on whether the storm strengthened plasma bubbles (see references).
 
+### Uncertainty check (hour 6)
+
+`python scripts/uncertainty_check.py` (about 40 s) fits a Gaussian process (anisotropic Matérn 3/2 plus white noise, length scales bounded at 200–2000 km, trained on each box plus a 5° margin) to single snapshots. It then tests the predicted uncertainty by hiding 20% of the 4° × 4° blocks of real data (5 seeds) and checking how many hidden values fall inside the predicted band.
+
+| | Brazil 00:00 UTC (storm night) | Brazil 17:00 UTC (storm day) | India 15:30 UTC |
+|---|---|---|---|
+| Observed cells in the box (after QA) | 1216 | 1505 | 173 |
+| Correlation length, latitude / longitude | 777 / 1057 km | 1020 / 1413 km | 1165 / 1705 km |
+| Noise floor (white-noise term) | 4.9 TECU | 2.4 TECU | 3.4 TECU |
+| Hidden cells within 1σ / 2σ (ideal 68 / 95%) | 83 / 96% | 73 / 94% | 66 / 93% |
+| Weakest band, within 1σ / 2σ | north of +10° dip lat: 63 / 83% | −10° to +10° dip lat: 63 / 90% | −10° to +10° dip lat: 39 / 84% |
+| Holdout MAE / RMSE | 4.10 / 5.91 TECU | 2.13 / 2.82 TECU | 3.09 / 4.09 TECU |
+
+![Uncertainty check](docs/figures/uncertainty-check-11may2024.png)
+
+What we can and cannot say from this:
+- Overall the uncertainty is honest at 2σ (93–96% of hidden values inside), and slightly cautious at 1σ.
+- It is not equally honest everywhere. Near the equatorial anomaly the model is overconfident: errors there are larger than it predicts. The model assumes VTEC is equally smooth everywhere, but storm-time gradients are steepest around the crests and the magnetic equator.
+- Most of the uncertainty is geometry: where the reducible part is high is mostly where data are far away (rank correlation 0.76 over Brazil at night, 0.80 over India).
+- The noise floor doubles on the storm night (4.9 vs 2.4 TECU), far above the reported measurement error (median dtec 0.92 TECU). It is structure smaller than a 1° cell, the same night when 36% of Brazil's ROTI points showed irregularities (2–5% in daytime). A new receiver cannot remove this part at our resolution.
+- The highest blind-spot scores are open ocean at the box corners, where no receiver can go. Restricted to land and islands (the candidate rule below), the top five over Brazil are the Andes edge of Peru (twice), Colombia, Venezuela and Fernando de Noronha; over India they are Sindh (Pakistan), Gujarat, Car Nicobar, central India and Rajasthan. No receiver in the site list sits on Brazil's Atlantic islands (nearest to Fernando de Noronha: 380 km).
+
+### Site check (hour 10)
+
+`python scripts/site_check.py` picks 10 new sites per region with the geometry-only baselines and checks where they fall.
+
+- **Candidate rule (#30): land plus islands.** A cell qualifies if any part of it is land, or it holds a listed island; open ocean never does. That gives 1366 of 2208 cells over Brazil and 726 of 1296 over India.
+- **The rule matters.** Under the old rule (any cell), farthest-point put all 10 Brazilian picks and 6 of 10 Indian picks in open ocean. Under the new rule all 10 are on land or an island in both regions.
+- **Brazil, farthest-point:** NW South America (Colombia, Venezuela, Guyana), the Andes edge (Peru, Bolivia) and two gaps in the Brazilian Amazon, 439–690 km from the nearest receiver. Five of the ten lie north of +9° dip latitude, under the northern crest, which is where the uncertainty check found the model overconfident.
+- **India, farthest-point:** four in India (Gujarat, central India, Maharashtra coast, Rajasthan), Great Nicobar, the Coco Islands, the Maldives, and three in neighbouring countries (Afghanistan, Pakistan, Thailand), 730–1369 km from the nearest receiver. The rule is land, not national territory. An India-only network would filter on the `country` column.
+- **Random picks land near existing receivers** (median 106 km over Brazil), because most land cells are already near the network.
+- Farthest-point ignores physics and favours the box edges. It is a baseline; the model-based policy (#28) is what should beat it.
+
+![Site check](docs/figures/site-check-11may2024.png)
+- India's map looks calm because it has so little data (the model learns very long correlation lengths from 173 cells), not because its ionosphere was calm. Its uncertainty is a lower bound.
+
 ## Method
 
 - Reconstruction:
 - Uncertainty:
-- Blind-spot score:
+- Blind-spot score: mean of three parts, equal weights: reducible predictive std (the part above the noise floor) and distance to the nearest receiver, each scaled to 0–1 inside the box, plus the share of the day the cell has no data. Equal weights because no part has a physical reason to dominate; see `scripts/uncertainty_check.py`.
+- Candidate sites: any 1° cell with land (Natural Earth 1:110m) or a listed island; never open ocean (`placement.candidate_cells`, #30).
 - Placement policy:
 - Baselines:
 - Evaluation protocol (splits, seeds, removal levels):
@@ -148,6 +187,8 @@ _Only numbers produced by `run_experiment.py`. Run id and config are listed for 
 
 - Not S4 / σφ; TEC-related observability only (ROTI as a proxy if used).
 - Region- and event-specific; not a global or real-time product.
+- The Gaussian process assumes VTEC is equally smooth everywhere; near the equatorial anomaly its uncertainty is too small (uncertainty check above).
+- Structure smaller than a 1° cell (4.9 TECU on the storm night) cannot be reconstructed or removed by any receiver placement at this resolution.
 
 ## Team
 
@@ -201,6 +242,7 @@ We are all tech leads: everyone codes and reviews. Science is led by Sashreek an
 
 **Software**
 - IGRF magnetic field via `ppigrf`; numpy, h5py, scipy, scikit-learn, matplotlib, plotly, streamlit.
+- Natural Earth 1:110m Admin 0 countries, public domain: https://www.naturalearthdata.com/ (read with geopandas and pyogrio for the candidate-cell file only).
 
 ## AI tools used
 
