@@ -165,7 +165,8 @@ class GridPosterior:
 def select_sites(policy: str, candidates: pd.DataFrame, existing: pd.DataFrame, k: int,
                  seed: int, model=None) -> pd.DataFrame:
     """One entry point for every policy, so the benchmark treats them all the same.
-    `model` is only used by model-based policies (greedy variance reduction)."""
+    `model` is only used by model-based policies (greedy variance reduction): the app passes a
+    GridPosterior for the region box, which has the covariance, the noise and `footprint()`."""
     if policy not in POLICIES:
         raise ValueError(f"unknown policy {policy!r}; choose from {sorted(POLICIES)}")
     return POLICIES[policy](candidates=candidates, existing=existing, k=k, seed=seed, model=model)

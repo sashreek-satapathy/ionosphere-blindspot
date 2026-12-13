@@ -112,8 +112,9 @@ def receivers_in_reach(sites: pd.DataFrame, region: str) -> pd.DataFrame:
     return sites[keep].reset_index(drop=True)
 
 
-def suggest(policy: str, region: str, k: int, seed: int, model, existing: pd.DataFrame) -> pd.DataFrame:
-    picks = placement.select_sites(policy, candidates(region), existing[["lat", "lon"]], k, seed, model=model)
+def suggest(policy: str, region: str, k: int, seed: int, post, existing: pd.DataFrame) -> pd.DataFrame:
+    """Ranked picks. Model-based policies get the GridPosterior (box grid, covariance, footprints)."""
+    picks = placement.select_sites(policy, candidates(region), existing[["lat", "lon"]], k, seed, model=post)
     if not len(picks):
         return picks
     picks["place"] = np.where(picks["island"] != "", picks["island"], picks["country"])
@@ -132,7 +133,7 @@ def policy_scores(region: str, step: int, share: float, seed: int, k: int) -> pd
     for name in placement.POLICIES:
         vals = []
         for sd in (RANDOM_SEEDS if name == "random" else [seed]):
-            picks = placement.select_sites(name, candidates(region), existing[["lat", "lon"]], k, sd, model=sc["model"])
+            picks = placement.select_sites(name, candidates(region), existing[["lat", "lon"]], k, sd, model=post)
             red = post.after_receivers(picks["lat"], picks["lon"])
             vals.append(float(red.mean()))
         rows.append(dict(policy=name, mean=np.mean(vals), sd=np.std(vals) if len(vals) > 1 else np.nan, runs=len(vals)))
@@ -202,7 +203,7 @@ except Exception as e:  # show a readable error instead of a traceback
 ds, post, model = sc["ds"], sc["post"], sc["model"]
 lat, lon = snap["lat"], snap["lon"]
 existing = receivers_in_reach(sites, region)
-picks = suggest(policy, region, k, int(seed), model, existing)
+picks = suggest(policy, region, k, int(seed), post, existing)
 idx = post.cell_index(picks["lat"], picks["lon"]) if len(picks) else ()
 before, after = post.reducible_std(), post.after_receivers(picks["lat"], picks["lon"])
 inside = mapviz.in_box(sites, mapviz.BOXES[region])
