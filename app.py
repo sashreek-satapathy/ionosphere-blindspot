@@ -153,12 +153,14 @@ def run_label(run: Path) -> str:
 
 # ---------------------------------------------------------------- page
 st.title("Ionosphere Blindspot")
-st.caption('Blind Spot Hackathon 2026 · Kickoff phrase: **"After the headlines."** · '
-           "Research prototype, not for navigation, aviation or safety use.")
+st.caption('Blind Spot Hackathon 2026 · Kickoff phrase: **"After the headlines."**')
+st.warning("Research prototype only. Not for navigation, aviation, or safety use.")
 st.markdown(
     "The **10–11 May 2024 superstorm** made headlines when GPS guidance failed on farms, then the news moved on. "
     "The low-latitude ionosphere, where GNSS is disrupted most, is still the least-observed on Earth. "
     "This tool shows where the receiver network leaves blind spots and where new receivers would close them.")
+st.info("Observations are real Madrigal data. Receiver-loss tests and proposed receiver outcomes are modelled "
+        "scenarios, not measurements from deployed receivers.")
 
 missing = [p.name for p in (TEC_FILE, SITE_FILE) if not p.exists()]
 if missing:
@@ -199,7 +201,7 @@ with st.sidebar:
     seed = st.number_input("Seed", min_value=0, max_value=99, value=0,
                            help="Used by the random policy and to choose which receivers are lost.")
     st.divider()
-    st.caption("All data is real: Madrigal GNSS TEC for 11 May 2024. Nothing on this page is synthetic.")
+    st.caption("Input observations: Madrigal GNSS TEC for 11 May 2024. Counterfactual scenarios are simulated.")
 
 try:
     sites = load_sites()
@@ -221,7 +223,8 @@ inside = mapviz.in_box(shown, mapviz.BOXES[region])
 tab_map, tab_bench, tab_data = st.tabs(["Map", "Benchmark", "Data & limits"])
 
 with tab_map:
-    c1, c2, c3, c4 = st.columns(4)
+    c1, c2 = st.columns(2)
+    c3, c4 = st.columns(2)
     c1.metric("Receivers in box", f"{int(inside.sum())}",
               delta=f"-{sc['in_box_removed']} removed" if sc["in_box_removed"] else None, delta_color="off")
     cov = ds["coverage"].values
