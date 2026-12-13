@@ -81,7 +81,7 @@ What the app shows, for Brazil or India at any 5-minute step on 11 May 2024:
 python3.11 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt                          # or requirements-lock.txt: every package at the tested version
 # put the three data files in data/raw/ (see "Data and provenance" below), then:
-shasum -a 256 data/raw/*                                 # must match the checksums listed below
+(cd data && shasum -a 256 -c SHA256SUMS)                 # each of the three files must say OK
 python scripts/data_check.py                              # checks the raw data, draws the data-check figure
 python benchmark.py                                     # reproduces the benchmark (about 7 minutes, writes results/<run_id>/)
 python scripts/benchmark_figure.py                      # benchmark figure and the tracked copy in docs/benchmark/
@@ -102,7 +102,7 @@ Regions: **Brazil** (lat −35° to +12°, lon −75° to −30°) is the test b
 
 **Get the data:** Madrigal → World-wide GNSS Receiver Network → 2024 → May → 11 → *World-wide TEC from GPS/GLONASS: 2024-05-11*. Madrigal first asks for a name, email and affiliation (no password; kept as a browser cookie). Or download all three from the team mirror: **[Google Drive folder with the raw files](https://drive.google.com/drive/folders/1g-Ub9JXVrjwF3DM3cIOUgIESdY-LfFmK?usp=sharing)**. Madrigal is the original source; the mirror only saves time.
 
-Save the three files in `data/raw/` and check them with `shasum -a 256 data/raw/*`. The checksums must match:
+Save the three files in `data/raw/` and check them with `cd data && shasum -a 256 -c SHA256SUMS` (each must say OK). The checksums are:
 
 | File | SHA-256 |
 |---|---|
@@ -230,6 +230,7 @@ What this shows, and what it does not:
   Full table: [docs/benchmark/metrics.csv](docs/benchmark/metrics.csv) and the app's Benchmark tab.
 - Uncertainty is close to nominal in India (1σ 63–68%, nominal 68%) and conservative in Brazil (1σ 73–83%); 2σ is
   92–96% everywhere (nominal 95%).
+- On 20 fresh seeds (20–39) that the reported run never used, every policy again beats placing nothing at 75% removal with 5 new receivers (all 95% intervals exclude zero), and greedy again has the lowest error, although in Brazil by day only by 0.001 TECU. Random's gain is not stable across seed sets: it wins back 100% in Brazil at night on the fresh seeds (50% on seeds 0–19), and its intervals exclude zero there and in India. So the gap between random and the other two policies is smaller than the table above suggests. Details: [docs/robustness/summary.md](docs/robustness/summary.md) (`scripts/robustness_check.py`), which also runs the model at every hour of the day and the app across its settings, without errors.
 - One storm day, three snapshots, two regions; each new receiver is assumed to see every cell within 536 km.
 
 ## Limitations

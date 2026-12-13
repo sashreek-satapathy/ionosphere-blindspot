@@ -12,15 +12,18 @@ The implementation is organized into top-level modules for data ingestion, prepr
 ionosphere-blindspot/
 ├── data/
 │   ├── raw/                 Madrigal files (not committed; see README Data)
-│   └── candidate_cells.csv  land and island cells where a receiver can go
+│   ├── candidate_cells.csv  land and island cells where a receiver can go
+│   └── SHA256SUMS           checksums of the three raw files (cd data && shasum -a 256 -c SHA256SUMS)
 ├── docs/
 │   ├── architecture.md
 │   ├── methodology.md
 │   ├── method-spec.md       canonical method specification
 │   ├── benchmark/           committed copy of the latest benchmark run
+│   ├── audit/               leakage, failure cases, calibration by magnetic latitude (scripts/audit_check.py)
+│   ├── robustness/          every hour, the app across settings, fresh seeds (scripts/robustness_check.py)
 │   └── figures/
 ├── results/                 benchmark runs, results/<run_id>/ (not committed)
-├── scripts/                 data and physics checks, figure scripts
+├── scripts/                 data and physics checks, figure scripts, audit, robustness, run comparison
 ├── tests/
 ├── app.py
 ├── benchmark.py

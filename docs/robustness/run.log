@@ -1,0 +1,214 @@
+robustness_check.py, commit 1a018da, 2026-12-13 13:30 UTC
+1. The model at every hour
+  model Brazil 00:00: 1216 cells in box, noise 4.89 TECU, length scales 777 / 1057 km, 5.7 s
+  model Brazil 01:00: 1242 cells in box, noise 4.37 TECU, length scales 1053 / 891 km, 6.6 s
+  model Brazil 02:00: 1307 cells in box, noise 4.70 TECU, length scales 826 / 947 km, 6.8 s
+  model Brazil 03:00: 1370 cells in box, noise 2.97 TECU, length scales 578 / 554 km, 7.5 s
+  model Brazil 04:00: 1216 cells in box, noise 2.71 TECU, length scales 897 / 831 km, 5.9 s
+  model Brazil 05:00: 950 cells in box, noise 2.42 TECU, length scales 661 / 951 km, 3.9 s
+  model Brazil 06:00: 862 cells in box, noise 2.02 TECU, length scales 548 / 823 km, 3.0 s
+  model Brazil 07:00: 838 cells in box, noise 1.68 TECU, length scales 462 / 554 km, 3.3 s
+  model Brazil 08:00: 882 cells in box, noise 1.77 TECU, length scales 832 / 994 km, 2.5 s
+  model Brazil 09:00: 904 cells in box, noise 2.02 TECU, length scales 1846 / 2000 km (at a bound), 2.4 s
+  model Brazil 10:00: 1209 cells in box, noise 2.16 TECU, length scales 1803 / 2000 km (at a bound), 4.0 s
+  model Brazil 11:00: 1462 cells in box, noise 2.36 TECU, length scales 1273 / 1469 km, 8.7 s
+  model Brazil 12:00: 1536 cells in box, noise 2.51 TECU, length scales 984 / 1427 km, 10.6 s
+  model Brazil 13:00: 1452 cells in box, noise 2.33 TECU, length scales 1259 / 1350 km, 7.9 s
+  model Brazil 14:00: 1502 cells in box, noise 2.30 TECU, length scales 1180 / 1741 km, 9.4 s
+  model Brazil 15:00: 1441 cells in box, noise 2.54 TECU, length scales 1256 / 2000 km (at a bound), 8.7 s
+  model Brazil 15:30: 1480 cells in box, noise 2.79 TECU, length scales 1139 / 1635 km, 9.4 s
+  model Brazil 16:00: 1461 cells in box, noise 2.66 TECU, length scales 1144 / 1853 km, 9.1 s
+  model Brazil 17:00: 1505 cells in box, noise 2.44 TECU, length scales 1020 / 1413 km, 9.3 s
+  model Brazil 18:00: 1459 cells in box, noise 2.67 TECU, length scales 1570 / 2000 km (at a bound), 8.0 s
+  model Brazil 19:00: 1481 cells in box, noise 2.81 TECU, length scales 1524 / 2000 km (at a bound), 8.1 s
+  model Brazil 20:00: 1546 cells in box, noise 2.57 TECU, length scales 1296 / 2000 km (at a bound), 8.8 s
+  model Brazil 21:00: 1408 cells in box, noise 2.64 TECU, length scales 1211 / 2000 km (at a bound), 7.6 s
+  model Brazil 22:00: 1463 cells in box, noise 2.36 TECU, length scales 820 / 1662 km, 8.1 s
+  model Brazil 23:00: 1381 cells in box, noise 2.66 TECU, length scales 1510 / 1783 km, 7.6 s
+  model India 00:00: 203 cells in box, noise 4.62 TECU, length scales 2000 / 1887 km (at a bound), 0.4 s
+  model India 01:00: 203 cells in box, noise 5.43 TECU, length scales 1732 / 1786 km, 0.3 s
+  model India 02:00: 176 cells in box, noise 4.79 TECU, length scales 615 / 2000 km (at a bound), 0.2 s
+  model India 03:00: 188 cells in box, noise 5.44 TECU, length scales 1089 / 831 km, 0.2 s
+  model India 04:00: 165 cells in box, noise 4.74 TECU, length scales 739 / 947 km, 0.2 s
+  model India 05:00: 155 cells in box, noise 6.64 TECU, length scales 1257 / 2000 km (at a bound), 0.2 s
+  model India 06:00: 169 cells in box, noise 6.44 TECU, length scales 954 / 2000 km (at a bound), 0.2 s
+  model India 07:00: 158 cells in box, noise 5.42 TECU, length scales 666 / 935 km, 0.2 s
+  model India 08:00: 150 cells in box, noise 5.70 TECU, length scales 494 / 2000 km (at a bound), 0.2 s
+  model India 09:00: 180 cells in box, noise 7.77 TECU, length scales 1374 / 2000 km (at a bound), 0.2 s
+  model India 10:00: 160 cells in box, noise 4.49 TECU, length scales 746 / 795 km, 0.2 s
+  model India 11:00: 150 cells in box, noise 5.28 TECU, length scales 799 / 1050 km, 0.2 s
+  model India 12:00: 143 cells in box, noise 3.76 TECU, length scales 571 / 580 km, 0.2 s
+  model India 13:00: 153 cells in box, noise 4.63 TECU, length scales 1847 / 1340 km, 0.2 s
+  model India 14:00: 129 cells in box, noise 4.36 TECU, length scales 802 / 939 km, 0.1 s
+  model India 15:00: 166 cells in box, noise 3.94 TECU, length scales 1779 / 1792 km, 0.2 s
+  model India 15:30: 173 cells in box, noise 3.37 TECU, length scales 1165 / 1705 km, 0.2 s
+  model India 16:00: 172 cells in box, noise 2.82 TECU, length scales 690 / 1175 km, 0.2 s
+  model India 17:00: 169 cells in box, noise 2.20 TECU, length scales 574 / 695 km, 0.2 s
+  model India 18:00: 158 cells in box, noise 1.50 TECU, length scales 470 / 417 km, 0.2 s
+  model India 19:00: 127 cells in box, noise 2.16 TECU, length scales 964 / 1414 km, 0.1 s
+  model India 20:00: 107 cells in box, noise 1.79 TECU, length scales 527 / 410 km, 0.1 s
+  model India 21:00: 162 cells in box, noise 2.75 TECU, length scales 2000 / 2000 km (at a bound), 0.2 s
+  model India 22:00: 132 cells in box, noise 3.90 TECU, length scales 1466 / 1286 km, 0.2 s
+  model India 23:00: 126 cells in box, noise 4.20 TECU, length scales 1638 / 2000 km (at a bound), 0.2 s
+2. The app
+  app {'region': 'Brazil', 'utc': 'default', 'share': 0, 'seed': 0, 'policy': 'random', 'k': 1, 'layer': 'Estimate'}: ok (0.3 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 0, 'seed': 0, 'policy': 'random', 'k': 10, 'layer': 'Estimate'}: ok (1.6 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 0, 'seed': 0, 'policy': 'farthest_point', 'k': 1, 'layer': 'Estimate'}: ok (0.2 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 0, 'seed': 0, 'policy': 'farthest_point', 'k': 10, 'layer': 'Estimate'}: ok (0.2 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 0, 'seed': 0, 'policy': 'greedy_variance', 'k': 1, 'layer': 'Estimate'}: ok (0.4 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 0, 'seed': 0, 'policy': 'greedy_variance', 'k': 10, 'layer': 'Estimate'}: ok (1.2 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 0, 'seed': 42, 'policy': 'random', 'k': 1, 'layer': 'Estimate'}: ok (0.5 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 0, 'seed': 42, 'policy': 'random', 'k': 10, 'layer': 'Estimate'}: ok (1.5 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 0, 'seed': 42, 'policy': 'farthest_point', 'k': 1, 'layer': 'Estimate'}: ok (0.1 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 0, 'seed': 42, 'policy': 'farthest_point', 'k': 10, 'layer': 'Estimate'}: ok (0.2 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 0, 'seed': 42, 'policy': 'greedy_variance', 'k': 1, 'layer': 'Estimate'}: ok (0.2 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 0, 'seed': 42, 'policy': 'greedy_variance', 'k': 10, 'layer': 'Estimate'}: ok (1.1 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 0, 'seed': 99, 'policy': 'random', 'k': 1, 'layer': 'Estimate'}: ok (0.4 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 0, 'seed': 99, 'policy': 'random', 'k': 10, 'layer': 'Estimate'}: ok (1.6 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 0, 'seed': 99, 'policy': 'farthest_point', 'k': 1, 'layer': 'Estimate'}: ok (0.1 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 0, 'seed': 99, 'policy': 'farthest_point', 'k': 10, 'layer': 'Estimate'}: ok (0.2 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 0, 'seed': 99, 'policy': 'greedy_variance', 'k': 1, 'layer': 'Estimate'}: ok (0.3 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 0, 'seed': 99, 'policy': 'greedy_variance', 'k': 10, 'layer': 'Estimate'}: ok (1.1 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 25, 'seed': 0, 'policy': 'random', 'k': 1, 'layer': 'Estimate'}: ok (0.5 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 25, 'seed': 0, 'policy': 'random', 'k': 10, 'layer': 'Estimate'}: ok (1.6 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 25, 'seed': 0, 'policy': 'farthest_point', 'k': 1, 'layer': 'Estimate'}: ok (0.1 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 25, 'seed': 0, 'policy': 'farthest_point', 'k': 10, 'layer': 'Estimate'}: ok (0.2 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 25, 'seed': 0, 'policy': 'greedy_variance', 'k': 1, 'layer': 'Estimate'}: ok (0.3 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 25, 'seed': 0, 'policy': 'greedy_variance', 'k': 10, 'layer': 'Estimate'}: ok (1.1 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 25, 'seed': 42, 'policy': 'random', 'k': 1, 'layer': 'Estimate'}: ok (0.4 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 25, 'seed': 42, 'policy': 'random', 'k': 10, 'layer': 'Estimate'}: ok (1.6 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 25, 'seed': 42, 'policy': 'farthest_point', 'k': 1, 'layer': 'Estimate'}: ok (0.1 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 25, 'seed': 42, 'policy': 'farthest_point', 'k': 10, 'layer': 'Estimate'}: ok (0.2 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 25, 'seed': 42, 'policy': 'greedy_variance', 'k': 1, 'layer': 'Estimate'}: ok (0.3 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 25, 'seed': 42, 'policy': 'greedy_variance', 'k': 10, 'layer': 'Estimate'}: ok (1.1 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 25, 'seed': 99, 'policy': 'random', 'k': 1, 'layer': 'Estimate'}: ok (0.5 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 25, 'seed': 99, 'policy': 'random', 'k': 10, 'layer': 'Estimate'}: ok (1.5 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 25, 'seed': 99, 'policy': 'farthest_point', 'k': 1, 'layer': 'Estimate'}: ok (0.1 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 25, 'seed': 99, 'policy': 'farthest_point', 'k': 10, 'layer': 'Estimate'}: ok (0.2 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 25, 'seed': 99, 'policy': 'greedy_variance', 'k': 1, 'layer': 'Estimate'}: ok (0.3 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 25, 'seed': 99, 'policy': 'greedy_variance', 'k': 10, 'layer': 'Estimate'}: ok (1.1 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 50, 'seed': 0, 'policy': 'random', 'k': 1, 'layer': 'Estimate'}: ok (0.4 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 50, 'seed': 0, 'policy': 'random', 'k': 10, 'layer': 'Estimate'}: ok (1.4 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 50, 'seed': 0, 'policy': 'farthest_point', 'k': 1, 'layer': 'Estimate'}: ok (0.1 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 50, 'seed': 0, 'policy': 'farthest_point', 'k': 10, 'layer': 'Estimate'}: ok (0.2 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 50, 'seed': 0, 'policy': 'greedy_variance', 'k': 1, 'layer': 'Estimate'}: ok (0.3 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 50, 'seed': 0, 'policy': 'greedy_variance', 'k': 10, 'layer': 'Estimate'}: ok (1.0 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 50, 'seed': 42, 'policy': 'random', 'k': 1, 'layer': 'Estimate'}: ok (0.5 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 50, 'seed': 42, 'policy': 'random', 'k': 10, 'layer': 'Estimate'}: ok (1.5 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 50, 'seed': 42, 'policy': 'farthest_point', 'k': 1, 'layer': 'Estimate'}: ok (0.1 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 50, 'seed': 42, 'policy': 'farthest_point', 'k': 10, 'layer': 'Estimate'}: ok (0.2 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 50, 'seed': 42, 'policy': 'greedy_variance', 'k': 1, 'layer': 'Estimate'}: ok (0.3 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 50, 'seed': 42, 'policy': 'greedy_variance', 'k': 10, 'layer': 'Estimate'}: ok (1.1 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 50, 'seed': 99, 'policy': 'random', 'k': 1, 'layer': 'Estimate'}: ok (0.4 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 50, 'seed': 99, 'policy': 'random', 'k': 10, 'layer': 'Estimate'}: ok (1.5 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 50, 'seed': 99, 'policy': 'farthest_point', 'k': 1, 'layer': 'Estimate'}: ok (0.1 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 50, 'seed': 99, 'policy': 'farthest_point', 'k': 10, 'layer': 'Estimate'}: ok (0.2 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 50, 'seed': 99, 'policy': 'greedy_variance', 'k': 1, 'layer': 'Estimate'}: ok (0.3 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 50, 'seed': 99, 'policy': 'greedy_variance', 'k': 10, 'layer': 'Estimate'}: ok (1.1 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 75, 'seed': 0, 'policy': 'random', 'k': 1, 'layer': 'Estimate'}: ok (0.4 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 75, 'seed': 0, 'policy': 'random', 'k': 10, 'layer': 'Estimate'}: ok (1.5 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 75, 'seed': 0, 'policy': 'farthest_point', 'k': 1, 'layer': 'Estimate'}: ok (0.1 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 75, 'seed': 0, 'policy': 'farthest_point', 'k': 10, 'layer': 'Estimate'}: ok (0.2 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 75, 'seed': 0, 'policy': 'greedy_variance', 'k': 1, 'layer': 'Estimate'}: ok (0.3 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 75, 'seed': 0, 'policy': 'greedy_variance', 'k': 10, 'layer': 'Estimate'}: ok (1.1 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 75, 'seed': 42, 'policy': 'random', 'k': 1, 'layer': 'Estimate'}: ok (0.4 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 75, 'seed': 42, 'policy': 'random', 'k': 10, 'layer': 'Estimate'}: ok (1.6 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 75, 'seed': 42, 'policy': 'farthest_point', 'k': 1, 'layer': 'Estimate'}: ok (0.1 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 75, 'seed': 42, 'policy': 'farthest_point', 'k': 10, 'layer': 'Estimate'}: ok (0.2 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 75, 'seed': 42, 'policy': 'greedy_variance', 'k': 1, 'layer': 'Estimate'}: ok (0.2 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 75, 'seed': 42, 'policy': 'greedy_variance', 'k': 10, 'layer': 'Estimate'}: ok (1.1 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 75, 'seed': 99, 'policy': 'random', 'k': 1, 'layer': 'Estimate'}: ok (0.5 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 75, 'seed': 99, 'policy': 'random', 'k': 10, 'layer': 'Estimate'}: ok (1.5 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 75, 'seed': 99, 'policy': 'farthest_point', 'k': 1, 'layer': 'Estimate'}: ok (0.1 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 75, 'seed': 99, 'policy': 'farthest_point', 'k': 10, 'layer': 'Estimate'}: ok (0.2 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 75, 'seed': 99, 'policy': 'greedy_variance', 'k': 1, 'layer': 'Estimate'}: ok (0.2 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 75, 'seed': 99, 'policy': 'greedy_variance', 'k': 10, 'layer': 'Estimate'}: ok (1.1 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 75, 'seed': 0, 'policy': 'farthest_point', 'k': 5, 'layer': 'Estimate'}: ok (0.9 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 75, 'seed': 0, 'policy': 'farthest_point', 'k': 5, 'layer': 'Uncertainty'}: ok (0.2 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 75, 'seed': 0, 'policy': 'farthest_point', 'k': 5, 'layer': 'Coverage'}: ok (0.2 s)
+  app {'region': 'Brazil', 'utc': 'default', 'share': 75, 'seed': 0, 'policy': 'farthest_point', 'k': 5, 'layer': 'Blind-spot score'}: ok (0.2 s)
+  app {'region': 'Brazil', 'utc': '06:00', 'share': 50, 'seed': 0, 'policy': 'farthest_point', 'k': 5, 'layer': 'Estimate'}: ok (3.8 s)
+  app {'region': 'Brazil', 'utc': '12:00', 'share': 50, 'seed': 0, 'policy': 'farthest_point', 'k': 5, 'layer': 'Estimate'}: ok (12.0 s)
+  app {'region': 'India', 'utc': 'default', 'share': 0, 'seed': 0, 'policy': 'random', 'k': 1, 'layer': 'Estimate'}: ok (1.1 s)
+  app {'region': 'India', 'utc': 'default', 'share': 0, 'seed': 0, 'policy': 'random', 'k': 10, 'layer': 'Estimate'}: ok (0.6 s)
+  app {'region': 'India', 'utc': 'default', 'share': 0, 'seed': 0, 'policy': 'farthest_point', 'k': 1, 'layer': 'Estimate'}: ok (0.1 s)
+  app {'region': 'India', 'utc': 'default', 'share': 0, 'seed': 0, 'policy': 'farthest_point', 'k': 10, 'layer': 'Estimate'}: ok (0.1 s)
+  app {'region': 'India', 'utc': 'default', 'share': 0, 'seed': 0, 'policy': 'greedy_variance', 'k': 1, 'layer': 'Estimate'}: ok (0.2 s)
+  app {'region': 'India', 'utc': 'default', 'share': 0, 'seed': 0, 'policy': 'greedy_variance', 'k': 10, 'layer': 'Estimate'}: ok (0.4 s)
+  app {'region': 'India', 'utc': 'default', 'share': 0, 'seed': 42, 'policy': 'random', 'k': 1, 'layer': 'Estimate'}: ok (0.2 s)
+  app {'region': 'India', 'utc': 'default', 'share': 0, 'seed': 42, 'policy': 'random', 'k': 10, 'layer': 'Estimate'}: ok (0.5 s)
+  app {'region': 'India', 'utc': 'default', 'share': 0, 'seed': 42, 'policy': 'farthest_point', 'k': 1, 'layer': 'Estimate'}: ok (0.1 s)
+  app {'region': 'India', 'utc': 'default', 'share': 0, 'seed': 42, 'policy': 'farthest_point', 'k': 10, 'layer': 'Estimate'}: ok (0.1 s)
+  app {'region': 'India', 'utc': 'default', 'share': 0, 'seed': 42, 'policy': 'greedy_variance', 'k': 1, 'layer': 'Estimate'}: ok (0.2 s)
+  app {'region': 'India', 'utc': 'default', 'share': 0, 'seed': 42, 'policy': 'greedy_variance', 'k': 10, 'layer': 'Estimate'}: ok (0.4 s)
+  app {'region': 'India', 'utc': 'default', 'share': 0, 'seed': 99, 'policy': 'random', 'k': 1, 'layer': 'Estimate'}: ok (0.2 s)
+  app {'region': 'India', 'utc': 'default', 'share': 0, 'seed': 99, 'policy': 'random', 'k': 10, 'layer': 'Estimate'}: ok (0.8 s)
+  app {'region': 'India', 'utc': 'default', 'share': 0, 'seed': 99, 'policy': 'farthest_point', 'k': 1, 'layer': 'Estimate'}: ok (0.2 s)
+  app {'region': 'India', 'utc': 'default', 'share': 0, 'seed': 99, 'policy': 'farthest_point', 'k': 10, 'layer': 'Estimate'}: ok (0.1 s)
+  app {'region': 'India', 'utc': 'default', 'share': 0, 'seed': 99, 'policy': 'greedy_variance', 'k': 1, 'layer': 'Estimate'}: ok (0.2 s)
+  app {'region': 'India', 'utc': 'default', 'share': 0, 'seed': 99, 'policy': 'greedy_variance', 'k': 10, 'layer': 'Estimate'}: ok (0.6 s)
+  app {'region': 'India', 'utc': 'default', 'share': 25, 'seed': 0, 'policy': 'random', 'k': 1, 'layer': 'Estimate'}: ok (0.3 s)
+  app {'region': 'India', 'utc': 'default', 'share': 25, 'seed': 0, 'policy': 'random', 'k': 10, 'layer': 'Estimate'}: ok (0.8 s)
+  app {'region': 'India', 'utc': 'default', 'share': 25, 'seed': 0, 'policy': 'farthest_point', 'k': 1, 'layer': 'Estimate'}: ok (0.1 s)
+  app {'region': 'India', 'utc': 'default', 'share': 25, 'seed': 0, 'policy': 'farthest_point', 'k': 10, 'layer': 'Estimate'}: ok (0.1 s)
+  app {'region': 'India', 'utc': 'default', 'share': 25, 'seed': 0, 'policy': 'greedy_variance', 'k': 1, 'layer': 'Estimate'}: ok (0.2 s)
+  app {'region': 'India', 'utc': 'default', 'share': 25, 'seed': 0, 'policy': 'greedy_variance', 'k': 10, 'layer': 'Estimate'}: ok (0.4 s)
+  app {'region': 'India', 'utc': 'default', 'share': 25, 'seed': 42, 'policy': 'random', 'k': 1, 'layer': 'Estimate'}: ok (0.2 s)
+  app {'region': 'India', 'utc': 'default', 'share': 25, 'seed': 42, 'policy': 'random', 'k': 10, 'layer': 'Estimate'}: ok (0.6 s)
+  app {'region': 'India', 'utc': 'default', 'share': 25, 'seed': 42, 'policy': 'farthest_point', 'k': 1, 'layer': 'Estimate'}: ok (0.1 s)
+  app {'region': 'India', 'utc': 'default', 'share': 25, 'seed': 42, 'policy': 'farthest_point', 'k': 10, 'layer': 'Estimate'}: ok (0.1 s)
+  app {'region': 'India', 'utc': 'default', 'share': 25, 'seed': 42, 'policy': 'greedy_variance', 'k': 1, 'layer': 'Estimate'}: ok (0.1 s)
+  app {'region': 'India', 'utc': 'default', 'share': 25, 'seed': 42, 'policy': 'greedy_variance', 'k': 10, 'layer': 'Estimate'}: ok (0.4 s)
+  app {'region': 'India', 'utc': 'default', 'share': 25, 'seed': 99, 'policy': 'random', 'k': 1, 'layer': 'Estimate'}: ok (0.2 s)
+  app {'region': 'India', 'utc': 'default', 'share': 25, 'seed': 99, 'policy': 'random', 'k': 10, 'layer': 'Estimate'}: ok (0.5 s)
+  app {'region': 'India', 'utc': 'default', 'share': 25, 'seed': 99, 'policy': 'farthest_point', 'k': 1, 'layer': 'Estimate'}: ok (0.1 s)
+  app {'region': 'India', 'utc': 'default', 'share': 25, 'seed': 99, 'policy': 'farthest_point', 'k': 10, 'layer': 'Estimate'}: ok (0.1 s)
+  app {'region': 'India', 'utc': 'default', 'share': 25, 'seed': 99, 'policy': 'greedy_variance', 'k': 1, 'layer': 'Estimate'}: ok (0.1 s)
+  app {'region': 'India', 'utc': 'default', 'share': 25, 'seed': 99, 'policy': 'greedy_variance', 'k': 10, 'layer': 'Estimate'}: ok (0.4 s)
+  app {'region': 'India', 'utc': 'default', 'share': 50, 'seed': 0, 'policy': 'random', 'k': 1, 'layer': 'Estimate'}: ok (0.2 s)
+  app {'region': 'India', 'utc': 'default', 'share': 50, 'seed': 0, 'policy': 'random', 'k': 10, 'layer': 'Estimate'}: ok (0.5 s)
+  app {'region': 'India', 'utc': 'default', 'share': 50, 'seed': 0, 'policy': 'farthest_point', 'k': 1, 'layer': 'Estimate'}: ok (0.1 s)
+  app {'region': 'India', 'utc': 'default', 'share': 50, 'seed': 0, 'policy': 'farthest_point', 'k': 10, 'layer': 'Estimate'}: ok (0.1 s)
+  app {'region': 'India', 'utc': 'default', 'share': 50, 'seed': 0, 'policy': 'greedy_variance', 'k': 1, 'layer': 'Estimate'}: ok (0.2 s)
+  app {'region': 'India', 'utc': 'default', 'share': 50, 'seed': 0, 'policy': 'greedy_variance', 'k': 10, 'layer': 'Estimate'}: ok (0.4 s)
+  app {'region': 'India', 'utc': 'default', 'share': 50, 'seed': 42, 'policy': 'random', 'k': 1, 'layer': 'Estimate'}: ok (0.2 s)
+  app {'region': 'India', 'utc': 'default', 'share': 50, 'seed': 42, 'policy': 'random', 'k': 10, 'layer': 'Estimate'}: ok (0.5 s)
+  app {'region': 'India', 'utc': 'default', 'share': 50, 'seed': 42, 'policy': 'farthest_point', 'k': 1, 'layer': 'Estimate'}: ok (0.1 s)
+  app {'region': 'India', 'utc': 'default', 'share': 50, 'seed': 42, 'policy': 'farthest_point', 'k': 10, 'layer': 'Estimate'}: ok (0.1 s)
+  app {'region': 'India', 'utc': 'default', 'share': 50, 'seed': 42, 'policy': 'greedy_variance', 'k': 1, 'layer': 'Estimate'}: ok (0.1 s)
+  app {'region': 'India', 'utc': 'default', 'share': 50, 'seed': 42, 'policy': 'greedy_variance', 'k': 10, 'layer': 'Estimate'}: ok (0.4 s)
+  app {'region': 'India', 'utc': 'default', 'share': 50, 'seed': 99, 'policy': 'random', 'k': 1, 'layer': 'Estimate'}: ok (0.2 s)
+  app {'region': 'India', 'utc': 'default', 'share': 50, 'seed': 99, 'policy': 'random', 'k': 10, 'layer': 'Estimate'}: ok (0.5 s)
+  app {'region': 'India', 'utc': 'default', 'share': 50, 'seed': 99, 'policy': 'farthest_point', 'k': 1, 'layer': 'Estimate'}: ok (0.1 s)
+  app {'region': 'India', 'utc': 'default', 'share': 50, 'seed': 99, 'policy': 'farthest_point', 'k': 10, 'layer': 'Estimate'}: ok (0.1 s)
+  app {'region': 'India', 'utc': 'default', 'share': 50, 'seed': 99, 'policy': 'greedy_variance', 'k': 1, 'layer': 'Estimate'}: ok (0.1 s)
+  app {'region': 'India', 'utc': 'default', 'share': 50, 'seed': 99, 'policy': 'greedy_variance', 'k': 10, 'layer': 'Estimate'}: ok (0.4 s)
+  app {'region': 'India', 'utc': 'default', 'share': 75, 'seed': 0, 'policy': 'random', 'k': 1, 'layer': 'Estimate'}: ok (0.1 s)
+  app {'region': 'India', 'utc': 'default', 'share': 75, 'seed': 0, 'policy': 'random', 'k': 10, 'layer': 'Estimate'}: ok (0.5 s)
+  app {'region': 'India', 'utc': 'default', 'share': 75, 'seed': 0, 'policy': 'farthest_point', 'k': 1, 'layer': 'Estimate'}: ok (0.1 s)
+  app {'region': 'India', 'utc': 'default', 'share': 75, 'seed': 0, 'policy': 'farthest_point', 'k': 10, 'layer': 'Estimate'}: ok (0.1 s)
+  app {'region': 'India', 'utc': 'default', 'share': 75, 'seed': 0, 'policy': 'greedy_variance', 'k': 1, 'layer': 'Estimate'}: ok (0.1 s)
+  app {'region': 'India', 'utc': 'default', 'share': 75, 'seed': 0, 'policy': 'greedy_variance', 'k': 10, 'layer': 'Estimate'}: ok (0.4 s)
+  app {'region': 'India', 'utc': 'default', 'share': 75, 'seed': 42, 'policy': 'random', 'k': 1, 'layer': 'Estimate'}: ok (0.2 s)
+  app {'region': 'India', 'utc': 'default', 'share': 75, 'seed': 42, 'policy': 'random', 'k': 10, 'layer': 'Estimate'}: ok (0.5 s)
+  app {'region': 'India', 'utc': 'default', 'share': 75, 'seed': 42, 'policy': 'farthest_point', 'k': 1, 'layer': 'Estimate'}: ok (0.1 s)
+  app {'region': 'India', 'utc': 'default', 'share': 75, 'seed': 42, 'policy': 'farthest_point', 'k': 10, 'layer': 'Estimate'}: ok (0.1 s)
+  app {'region': 'India', 'utc': 'default', 'share': 75, 'seed': 42, 'policy': 'greedy_variance', 'k': 1, 'layer': 'Estimate'}: ok (0.1 s)
+  app {'region': 'India', 'utc': 'default', 'share': 75, 'seed': 42, 'policy': 'greedy_variance', 'k': 10, 'layer': 'Estimate'}: ok (0.4 s)
+  app {'region': 'India', 'utc': 'default', 'share': 75, 'seed': 99, 'policy': 'random', 'k': 1, 'layer': 'Estimate'}: ok (0.1 s)
+  app {'region': 'India', 'utc': 'default', 'share': 75, 'seed': 99, 'policy': 'random', 'k': 10, 'layer': 'Estimate'}: ok (0.5 s)
+  app {'region': 'India', 'utc': 'default', 'share': 75, 'seed': 99, 'policy': 'farthest_point', 'k': 1, 'layer': 'Estimate'}: ok (0.1 s)
+  app {'region': 'India', 'utc': 'default', 'share': 75, 'seed': 99, 'policy': 'farthest_point', 'k': 10, 'layer': 'Estimate'}: ok (0.1 s)
+  app {'region': 'India', 'utc': 'default', 'share': 75, 'seed': 99, 'policy': 'greedy_variance', 'k': 1, 'layer': 'Estimate'}: ok (0.1 s)
+  app {'region': 'India', 'utc': 'default', 'share': 75, 'seed': 99, 'policy': 'greedy_variance', 'k': 10, 'layer': 'Estimate'}: ok (0.4 s)
+  app {'region': 'India', 'utc': 'default', 'share': 75, 'seed': 0, 'policy': 'farthest_point', 'k': 5, 'layer': 'Estimate'}: ok (0.3 s)
+  app {'region': 'India', 'utc': 'default', 'share': 75, 'seed': 0, 'policy': 'farthest_point', 'k': 5, 'layer': 'Uncertainty'}: ok (0.1 s)
+  app {'region': 'India', 'utc': 'default', 'share': 75, 'seed': 0, 'policy': 'farthest_point', 'k': 5, 'layer': 'Coverage'}: ok (0.1 s)
+  app {'region': 'India', 'utc': 'default', 'share': 75, 'seed': 0, 'policy': 'farthest_point', 'k': 5, 'layer': 'Blind-spot score'}: ok (0.1 s)
+  app {'region': 'India', 'utc': '06:00', 'share': 50, 'seed': 0, 'policy': 'farthest_point', 'k': 5, 'layer': 'Estimate'}: ok (0.5 s)
+  app {'region': 'India', 'utc': '12:00', 'share': 50, 'seed': 0, 'policy': 'farthest_point', 'k': 5, 'layer': 'Estimate'}: ok (0.6 s)
+3. The benchmark on fresh seeds
+  benchmark Brazil 00:00 UTC (storm night), seeds 20-39: 320 runs in 91 s
+  benchmark Brazil 17:00 UTC (storm day), seeds 20-39: 320 runs in 131 s
+  benchmark India 15:30 UTC (night), seeds 20-39: 320 runs in 17 s
+done in 8.4 min: 50 model fits, 156 app reruns, 960 benchmark runs; 0 failures. Wrote docs/robustness/
