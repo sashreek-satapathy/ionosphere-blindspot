@@ -136,3 +136,25 @@ def test_grid_posterior_rejects_off_grid_sites():
     post = placement.GridPosterior(model, np.arange(-2.0, 3.0), np.arange(-52.0, -47.0))
     with pytest.raises(ValueError):
         post.cell_index([10], [-50])
+
+
+def test_view_radius_from_shell_geometry():
+    assert placement.view_radius_km(30, 350) == pytest.approx(536, abs=1)
+    assert placement.view_radius_km(15, 350) > placement.view_radius_km(30, 350)
+    assert placement.view_radius_km(90, 350) == pytest.approx(0, abs=1e-6)
+
+
+def test_footprint_covers_cells_within_view_and_lowers_uncertainty_more():
+    model, _ = _small_gpr()
+    post = placement.GridPosterior(model, np.arange(-10.0, 11.0), np.arange(-60.0, -39.0))
+    cells = post.footprint(0, -50)
+    d = haversine_km(0, -50, post.flat_lat[cells], post.flat_lon[cells])
+    assert d.max() <= placement.VIEW_KM and post.cell_index(0, -50) in cells
+    outside = np.setdiff1d(np.arange(post.flat_lat.size), cells)
+    assert haversine_km(0, -50, post.flat_lat[outside], post.flat_lon[outside]).min() > placement.VIEW_KM
+    assert 60 <= cells.size <= 85  # about pi * 536^2 / (111 km)^2 = 73 cells near the equator
+    assert set(post.footprint([0, 0], [-50, -50])) == set(cells)  # overlapping views count once
+    one_cell = post.reducible_std(post.cell_index(0, -50))
+    seen = post.after_receivers(0, -50)
+    assert (seen <= one_cell + 1e-12).all() and seen.mean() < one_cell.mean()
+    assert post.footprint([], []).size == 0
