@@ -21,7 +21,7 @@ ionosphere-blindspot/
 │   ├── methodology.md
 │   ├── method-spec.md       canonical method specification
 │   ├── benchmark/           committed copy of the latest benchmark run
-│   ├── audit/               leakage, failure cases, calibration by magnetic latitude (scripts/audit_check.py)
+│   ├── audit/               leakage, failure cases, calibration by magnetic latitude (scripts/audit_check.py); logan-review.md is Logan's written review
 │   ├── robustness/          every hour, the app across settings, fresh seeds (scripts/robustness_check.py)
 │   ├── validation/          footprints, every 3 h of a storm and a quiet day, paired tests, calibration (scripts/validation_check.py)
 │   ├── demo-script.md       shot list and narration for the 2-minute video

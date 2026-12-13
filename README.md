@@ -84,7 +84,7 @@ The benchmark is 1,920 runs (3 snapshots × 4 removal levels × 2 budgets × 4 p
 
 ## Demo
 
-- Video: not yet recorded; see [issue #41](https://github.com/sashreek-satapathy/ionosphere-blindspot/issues/41). Shot list and narration: [docs/demo-script.md](docs/demo-script.md).
+- Video: the 2-minute demo is submitted with the entry form. Shot list and narration: [docs/demo-script.md](docs/demo-script.md).
 - Live app: run locally with `streamlit run app.py` (needs the raw files in `data/raw/`, see Data and provenance).
 
 What the app shows, for India (it opens there) or Brazil at any 5-minute step on 11 May 2024:
