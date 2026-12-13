@@ -1,0 +1,10 @@
+case,policy,k,removal,change_2,ci95_2,change_10,ci95_10,max_abs_mae_diff
+Brazil 00:00 UTC (storm night),random,5,0.7500,-0.1696,0.1370,-0.1696,0.1370,0.0000
+Brazil 00:00 UTC (storm night),farthest_point,5,0.7500,-0.1722,0.1161,-0.1722,0.1161,0.0000
+Brazil 00:00 UTC (storm night),greedy_variance,5,0.7500,-0.2978,0.0801,-0.2978,0.0801,0.0000
+Brazil 17:00 UTC (storm day),random,5,0.7500,-0.0530,0.0398,-0.0530,0.0398,0.0000
+Brazil 17:00 UTC (storm day),farthest_point,5,0.7500,-0.0677,0.0374,-0.0677,0.0374,0.0000
+Brazil 17:00 UTC (storm day),greedy_variance,5,0.7500,-0.0748,0.0396,-0.0748,0.0396,0.0000
+India 15:30 UTC (night),random,5,0.7500,-0.0738,0.1219,-0.0738,0.1219,0.0000
+India 15:30 UTC (night),farthest_point,5,0.7500,-0.1950,0.1380,-0.1950,0.1380,0.0000
+India 15:30 UTC (night),greedy_variance,5,0.7500,-0.2845,0.1678,-0.2845,0.1678,0.0000

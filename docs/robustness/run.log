@@ -212,3 +212,23 @@ robustness_check.py, commit 1a018da, 2026-12-13 13:30 UTC
   benchmark Brazil 17:00 UTC (storm day), seeds 20-39: 320 runs in 131 s
   benchmark India 15:30 UTC (night), seeds 20-39: 320 runs in 17 s
 done in 8.4 min: 50 model fits, 156 app reruns, 960 benchmark runs; 0 failures. Wrote docs/robustness/
+robustness_check.py parts [4, 5], commit cca0de0, 2026-12-13 14:21 UTC
+4. The worst seeds
+  tail Brazil 00:00 UTC (storm night), random: mean -0.128, worst 20% +0.153 TECU (40 seeds)
+  tail Brazil 00:00 UTC (storm night), farthest_point: mean -0.157, worst 20% +0.111 TECU (40 seeds)
+  tail Brazil 00:00 UTC (storm night), greedy_variance: mean -0.229, worst 20% +0.207 TECU (40 seeds)
+  tail Brazil 17:00 UTC (storm day), random: mean -0.037, worst 20% +0.011 TECU (40 seeds)
+  tail Brazil 17:00 UTC (storm day), farthest_point: mean -0.050, worst 20% +0.025 TECU (40 seeds)
+  tail Brazil 17:00 UTC (storm day), greedy_variance: mean -0.056, worst 20% +0.037 TECU (40 seeds)
+  tail India 15:30 UTC (night), random: mean -0.104, worst 20% +0.123 TECU (40 seeds)
+  tail India 15:30 UTC (night), farthest_point: mean -0.188, worst 20% +0.061 TECU (40 seeds)
+  tail India 15:30 UTC (night), greedy_variance: mean -0.233, worst 20% +0.053 TECU (40 seeds)
+  (The worst seeds: 0 s)
+5. Optimizer restarts
+  restarts Brazil 00:00 UTC (storm night), seeds 0-9: 160 runs in 157 s
+  restarts Brazil 17:00 UTC (storm day), seeds 0-9: 160 runs in 223 s
+  restarts India 15:30 UTC (night), seeds 0-9: 160 runs in 15 s
+  (Optimizer restarts: 396 s)
+done in 6.6 min (parts [4, 5]): 50 model fits, 156 app reruns, 960 fresh-seed runs, 9 restart comparisons; 0 failures. Wrote docs/robustness/
+robustness_check.py parts [0], commit cca0de0, 2026-12-13 14:28 UTC
+done in 0.0 min (parts [0]): 50 model fits, 156 app reruns, 960 fresh-seed runs, 9 restart comparisons; 0 failures. Wrote docs/robustness/

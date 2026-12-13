@@ -1,17 +1,21 @@
 """Robustness checks (#36): does everything run, without errors, beyond the settings we report?
 
-Three checks, each logged to docs/robustness/run.log:
+Five checks, each logged to docs/robustness/run.log:
   1. The model at every hour of 11 May 2024 in both regions (and at the benchmark times): fit, map and
      placement posterior, with checks for failed fits, non-finite values and length scales stuck at a bound.
   2. The app itself (driven by Streamlit's AppTest) for every share of receivers lost, several seeds,
      every placement policy, budgets 1 and 10, every map layer and several times of day.
   3. The benchmark on 20 fresh seeds (20-39) that the reported run never used, compared with seeds 0-19.
+  4. The worst seeds: the mean of the worst 20% of seeds (CVaR) of each policy's change, not only the average.
+  5. Optimizer restarts: every kernel refit with 10 restarts instead of 2 (seeds 0-9); does anything change?
 
 Writes docs/robustness/: model_by_hour.csv, app_sweep.csv, fresh_seeds_runs.csv, fresh_seeds_vs_reported.csv,
-summary.md (generated; do not edit by hand) and run.log.
+worst_seeds.csv, restarts_kernels.csv, restarts_runs.csv, restarts_vs_reported.csv, summary.md (generated; do not
+edit by hand) and run.log.
 
-Run: python scripts/robustness_check.py           (needs data/raw/; about 15 minutes)
-     python scripts/robustness_check.py --quick   (a few minutes)
+Run: python scripts/robustness_check.py             (needs data/raw/; about 20 minutes)
+     python scripts/robustness_check.py --parts 4 5 (only checks 4 and 5; the others are read from their CSVs)
+     python scripts/robustness_check.py --quick     (a few minutes)
 """
 import argparse
 import re
@@ -183,6 +187,105 @@ def check_fresh_seeds(seeds, k: int = 5) -> tuple[pd.DataFrame, pd.DataFrame]:
     return runs, pd.DataFrame(rows)
 
 
+# ---------------------------------------------------------------- 4. the worst seeds (tail risk)
+TAIL = 0.2  # mean of the worst 20% of seeds, i.e. CVaR at 20% (Rockafellar and Uryasev, 2000)
+
+
+def cvar(x, alpha: float = TAIL) -> float:
+    """Mean of the worst alpha share of x (largest values: a positive change means a worse map)."""
+    x = np.sort(np.asarray(x, dtype=float))[::-1]
+    return float(x[:max(1, int(round(alpha * len(x))))].mean()) if len(x) else np.nan
+
+
+def paired(runs: pd.DataFrame) -> pd.DataFrame:
+    """Each policy's MAE minus placing nothing, for the same case, removal, k and seed."""
+    keys = ["case", "removal", "k", "seed"]
+    ref = runs[runs["policy"] == "none"].set_index(keys)["mae"]
+    out = runs[runs["policy"] != "none"].join(ref.rename("mae_none"), on=keys)
+    return out.assign(change=out["mae"] - out["mae_none"])
+
+
+def check_tail(fresh_runs: pd.DataFrame, k: int = 5, removal: float = 0.75) -> pd.DataFrame:
+    reported = pd.read_csv(REPORTED / "runs.csv")
+    sets = {"0_19": reported, "fresh": fresh_runs, "pooled": pd.concat([reported, fresh_runs], ignore_index=True)}
+    rows = []
+    for name, _, _ in benchmark.CASES:
+        for policy in [p for p in placement.POLICIES if p != "none"]:
+            row = dict(case=name, policy=policy, k=k, removal=removal)
+            for tag, r in sets.items():
+                d = paired(r)
+                d = d[(d["case"] == name) & (d["k"] == k) & (d["removal"] == removal) & (d["policy"] == policy)]["change"]
+                row.update({f"seeds_{tag}": len(d), f"mean_{tag}": d.mean(), f"worst20_{tag}": cvar(d),
+                            f"worst_{tag}": d.max(), f"worse_share_{tag}": (d > 0).mean()})
+            rows.append(row)
+            log(f"  tail {name}, {policy}: mean {row['mean_pooled']:+.3f}, worst 20% {row['worst20_pooled']:+.3f} TECU "
+                f"({row['seeds_pooled']} seeds)")
+    return pd.DataFrame(rows)
+
+
+# ---------------------------------------------------------------- 5. optimizer restarts
+RESTARTS = 10  # the benchmark learns each kernel with 2 restarts (model.GPR default)
+
+
+def kernel_row(m: GPR) -> dict:
+    ls = np.atleast_1d(m.gp.kernel_.k1.k2.length_scale)
+    return dict(lml=float(m.gp.log_marginal_likelihood_value_), length_ns_km=float(ls[0]),
+                length_ew_km=float(ls[-1]), noise_sd=m.noise_sd)
+
+
+def check_restarts(seeds, k: int = 5) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """Refit every case and seed with RESTARTS optimizer restarts: does the kernel, or the benchmark, change?"""
+    fitted = []
+
+    class MoreRestarts(GPR):
+        def __init__(self, lat0=None, **kw):
+            super().__init__(lat0, n_restarts_optimizer=RESTARTS)
+
+        def fit(self, obs):
+            super().fit(obs)
+            fitted.append(self)
+            return self
+
+    kernels, runs = [], []
+    original = benchmark.GPR
+    try:
+        benchmark.GPR = MoreRestarts
+        for name, region, step in benchmark.CASES:
+            fitted.clear()
+            t0 = time.perf_counter()
+            r, _ = benchmark.run_case(name, region, step, seeds, ks=(k,))
+            runs += r
+            (a, b), _ = benchmark.mapviz.BOXES[region]
+            for seed, more in zip(seeds, fitted):
+                train, _, _ = benchmark.splits.load_cell_split(region, step, seed, removal=0)
+                base = original(lat0=(a + b) / 2).fit(train)  # what the reported run did (2 restarts)
+                two, ten = kernel_row(base), kernel_row(more)
+                kernels.append(dict(case=name, seed=seed, **{f"{c}_2": v for c, v in two.items()},
+                                    **{f"{c}_{RESTARTS}": v for c, v in ten.items()}))
+            log(f"  restarts {name}, seeds {seeds.start}-{seeds.stop - 1}: {len(r)} runs in {time.perf_counter() - t0:.0f} s")
+    finally:
+        benchmark.GPR = original
+    kernels, runs = pd.DataFrame(kernels), pd.DataFrame(runs)
+    kernels["lml_gain"] = kernels[f"lml_{RESTARTS}"] - kernels["lml_2"]
+
+    reported = pd.read_csv(REPORTED / "runs.csv")
+    keys = ["case", "removal", "k", "policy", "seed"]
+    both = reported.merge(runs, on=keys, suffixes=("_2", f"_{RESTARTS}"))
+    rows = []
+    for name, _, _ in benchmark.CASES:
+        for policy in [p for p in placement.POLICIES if p != "none"]:
+            row = dict(case=name, policy=policy, k=k, removal=0.75)
+            for tag, r in (("2", reported[reported["seed"].isin(seeds)]), (str(RESTARTS), runs)):
+                d = paired(r)
+                d = d[(d["case"] == name) & (d["k"] == k) & (d["removal"] == 0.75) & (d["policy"] == policy)]["change"]
+                row[f"change_{tag}"] = d.mean()
+                row[f"ci95_{tag}"] = 1.96 * d.std() / np.sqrt(len(d))
+            b = both[(both["case"] == name) & (both["policy"] == policy) & (both["removal"] == 0.75)]
+            row["max_abs_mae_diff"] = float((b["mae_2"] - b[f"mae_{RESTARTS}"]).abs().max())
+            rows.append(row)
+    return kernels, runs, pd.DataFrame(rows)
+
+
 # ---------------------------------------------------------------- summary
 def won(share: float, error_lost: float) -> str:
     return "n/a" if error_lost < 0.05 or not np.isfinite(share) else f"{100 * share:.0f}%"
@@ -201,11 +304,15 @@ def md_table(df: pd.DataFrame) -> str:
     return head + "".join("| " + " | ".join(fmt(v) for v in r) + " |\n" for r in df.itertuples(index=False))
 
 
+def signed(v: float) -> str:
+    return f"{v:+.2f}".replace("-", "−")
+
+
 def summary(model: pd.DataFrame, app: pd.DataFrame, fresh: pd.DataFrame, fresh_seeds: range, quick: bool,
-            seconds: float) -> str:
+            tail: pd.DataFrame, kernels: pd.DataFrame, restarts: pd.DataFrame, restart_seeds: range) -> str:
     out = ["# Robustness checks (#36)", "",
-           f"Generated by `scripts/robustness_check.py{' --quick' if quick else ''}` in {seconds / 60:.0f} min; "
-           "do not edit by hand. The full log is `run.log`.", ""]
+           f"Generated by `scripts/robustness_check.py{' --quick' if quick else ''}`; do not edit by hand. "
+           "Timings and every step are in `run.log`.", ""]
 
     ok = model[model["ok"]]
     out += ["## 1. The model at every hour of 11 May 2024", "",
@@ -268,6 +375,47 @@ def summary(model: pd.DataFrame, app: pd.DataFrame, fresh: pd.DataFrame, fresh_s
         "won back, fresh seeds": [won(v, e) for v, e in zip(fresh["fresh_won_back"], fresh["fresh_error_lost"])],
     })
     out += [md_table(t), ""]
+
+    name = lambda p: benchmark_figure.NAMES.get(p, p).split(" (")[0]  # noqa: E731
+    out += ["## 4. The worst seeds", "",
+            "The tables above report averages over seeds. Here is how bad the bad cases are: the mean of the worst "
+            f"{100 * TAIL:.0f}% of seeds (CVaR at {100 * TAIL:.0f}%, Rockafellar and Uryasev 2000) of the seed-paired "
+            "change in MAE from adding 5 receivers after 75% were lost. Positive means the new receivers made the map "
+            "worse. With 20 seeds the worst 20% is only 4 seeds, so the pooled column (40 seeds, worst 8) is the "
+            "steadier one.", ""]
+    t = pd.DataFrame({
+        "case": tail["case"], "policy": tail["policy"].map(name),
+        "average change (seeds 0–39)": tail["mean_pooled"].map(signed),
+        "worst 20%, seeds 0–19": tail["worst20_0_19"].map(signed),
+        f"worst 20%, seeds {fresh_seeds.start}–{fresh_seeds.stop - 1}": tail["worst20_fresh"].map(signed),
+        "worst 20%, pooled": tail["worst20_pooled"].map(signed),
+        "single worst seed": tail["worst_pooled"].map(signed),
+        "seeds made worse": [f"{100 * v:.0f}%" for v in tail["worse_share_pooled"]]})
+    out += [md_table(t), ""]
+
+    k = kernels
+    better = k["lml_gain"] > 0.01
+    dl = pd.concat([(k[f"length_ns_km_{RESTARTS}"] - k["length_ns_km_2"]).abs(),
+                    (k[f"length_ew_km_{RESTARTS}"] - k["length_ew_km_2"]).abs()])
+    out += ["## 5. Optimizer restarts", "",
+            f"The benchmark learns each kernel with 2 optimizer restarts. Here every case is refit with {RESTARTS} "
+            f"restarts on seeds {restart_seeds.start}–{restart_seeds.stop - 1}, and the benchmark is rerun with those "
+            f"kernels (75% removed, k = 5). More restarts found a better optimum (log marginal likelihood up by more "
+            f"than 0.01) in **{int(better.sum())} of {len(k)}** fits; the largest gain was {k['lml_gain'].max():.3f}. "
+            f"Length scales moved by {dl.median():.0f} km at the median and {dl.max():.0f} km at most; noise by at most "
+            f"{(k[f'noise_sd_{RESTARTS}'] - k['noise_sd_2']).abs().max():.3f} TECU.", "",
+            "On these training splits (the data the benchmark actually fits) a length scale sits at the "
+            f"{LENGTH_BOUNDS[1]:.0f} km upper bound in "
+            + ", ".join(f"{int(n)} of {len(g)} {c} fits" for c, g in k.groupby('case', sort=False)
+                        if (n := ((g['length_ns_km_2'] > LENGTH_BOUNDS[1] - 1) | (g['length_ew_km_2'] > LENGTH_BOUNDS[1] - 1)).sum()))
+            + " (all east-west), whatever the number of restarts: the bound, not the optimizer, limits them.", ""]
+    t = pd.DataFrame({
+        "case": restarts["case"], "policy": restarts["policy"].map(name),
+        "change vs none, 2 restarts": [f"{signed(a)} ± {b:.2f}" for a, b in zip(restarts["change_2"], restarts["ci95_2"])],
+        f"change vs none, {RESTARTS} restarts": [f"{signed(a)} ± {b:.2f}" for a, b in
+                                                zip(restarts[f"change_{RESTARTS}"], restarts[f"ci95_{RESTARTS}"])],
+        "largest MAE difference in one run": restarts["max_abs_mae_diff"].map(lambda v: f"{v:.3f}")})
+    out += [md_table(t), ""]
     return "\n".join(out)
 
 
@@ -275,38 +423,57 @@ def main(argv=None):
     global LOG
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--quick", action="store_true", help="fewer times, seeds and settings (a few minutes)")
+    ap.add_argument("--parts", type=int, nargs="+", default=[1, 2, 3, 4, 5],
+                    help="checks to run (the others are read from docs/robustness/); default all")
     args = ap.parse_args(argv)
+    parts = set(args.parts)  # --parts 0 only rewrites summary.md from the saved CSVs
     missing = [p.name for p in (benchmark.TEC_FILE, benchmark.SITE_FILE) if not p.is_file()]
     if missing:
         sys.exit("Missing data files in data/raw/: " + ", ".join(missing) + ". See the README section 'Data and provenance'.")
     OUT.mkdir(parents=True, exist_ok=True)
-    LOG = open(OUT / "run.log", "w")
+    LOG = open(OUT / "run.log", "w" if parts == {1, 2, 3, 4, 5} else "a")
     started = time.perf_counter()
-    log(f"robustness_check.py{' --quick' if args.quick else ''}, commit {benchmark.git_commit()}, "
+    log(f"robustness_check.py{' --quick' if args.quick else ''} parts {sorted(parts)}, commit {benchmark.git_commit()}, "
         f"{time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime())}")
 
     if args.quick:
         steps, shares, seeds, ks, extra, fresh_seeds = [0, 144], [0, 75], [0], [5], [72], range(20, 22)
+        restart_seeds = range(0, 1)
     else:
         steps = sorted(set(range(0, 288, 12)) | {step for _, _, step in benchmark.CASES})
         shares, seeds, ks, extra, fresh_seeds = [0, 25, 50, 75], [0, 42, 99], [1, 10], [72, 144], range(20, 40)
+        restart_seeds = range(0, 10)
 
-    log("1. The model at every hour")
-    model = check_model(steps)
-    model.to_csv(OUT / "model_by_hour.csv", index=False, float_format="%.4f")
-    log("2. The app")
-    app = check_app(shares, seeds, ks, extra)
-    app.to_csv(OUT / "app_sweep.csv", index=False, float_format="%.4f")
-    log("3. The benchmark on fresh seeds")
-    runs, fresh = check_fresh_seeds(fresh_seeds)
-    runs.to_csv(OUT / "fresh_seeds_runs.csv", index=False, float_format="%.6f")
-    fresh.to_csv(OUT / "fresh_seeds_vs_reported.csv", index=False, float_format="%.4f")
+    def step(n, title, run, files):
+        """Run check n, or read its saved results when it is not among --parts."""
+        if n in parts:
+            log(f"{n}. {title}")
+            t0 = time.perf_counter()
+            res = run()
+            res = res if isinstance(res, tuple) else (res,)
+            for df, (f, fmt) in zip(res, files):
+                df.to_csv(OUT / f, index=False, float_format=fmt)
+            log(f"  ({title}: {time.perf_counter() - t0:.0f} s)")
+            return res if len(res) > 1 else res[0]
+        res = tuple(pd.read_csv(OUT / f) for f, _ in files)
+        return res if len(res) > 1 else res[0]
+
+    model = step(1, "The model at every hour", lambda: check_model(steps), [("model_by_hour.csv", "%.4f")])
+    app = step(2, "The app", lambda: check_app(shares, seeds, ks, extra), [("app_sweep.csv", "%.4f")])
+    runs, fresh = step(3, "The benchmark on fresh seeds", lambda: check_fresh_seeds(fresh_seeds),
+                       [("fresh_seeds_runs.csv", "%.6f"), ("fresh_seeds_vs_reported.csv", "%.4f")])
+    tail = step(4, "The worst seeds", lambda: check_tail(runs), [("worst_seeds.csv", "%.4f")])
+    kernels, _, restarts = step(5, "Optimizer restarts", lambda: check_restarts(restart_seeds),
+                                [("restarts_kernels.csv", "%.4f"), ("restarts_runs.csv", "%.6f"),
+                                 ("restarts_vs_reported.csv", "%.4f")])
 
     seconds = time.perf_counter() - started
-    (OUT / "summary.md").write_text(summary(model, app, fresh, fresh_seeds, args.quick, seconds))
-    failed = int((~model["ok"]).sum() + (~app["ok"]).sum())
-    log(f"done in {seconds / 60:.1f} min: {len(model)} model fits, {len(app)} app reruns, {len(runs)} benchmark runs; "
-        f"{failed} failures. Wrote {OUT.relative_to(ROOT)}/")
+    (OUT / "summary.md").write_text(summary(model, app, fresh, fresh_seeds, args.quick, tail, kernels, restarts,
+                                            restart_seeds))
+    failed = int((~model["ok"].astype(bool)).sum() + (~app["ok"].astype(bool)).sum())
+    log(f"done in {seconds / 60:.1f} min (parts {sorted(parts)}): {len(model)} model fits, {len(app)} app reruns, "
+        f"{len(runs)} fresh-seed runs, {len(restarts)} restart comparisons; {failed} failures. "
+        f"Wrote {OUT.relative_to(ROOT) if OUT.is_relative_to(ROOT) else OUT}/")
     LOG.close()
     return 1 if failed else 0
 

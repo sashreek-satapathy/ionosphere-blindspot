@@ -231,6 +231,7 @@ What this shows, and what it does not:
 - Uncertainty is close to nominal in India (1σ 63–68%, nominal 68%) and conservative in Brazil (1σ 73–83%); 2σ is
   92–96% everywhere (nominal 95%).
 - On 20 fresh seeds (20–39) that the reported run never used, every policy again beats placing nothing at 75% removal with 5 new receivers (all 95% intervals exclude zero), and greedy again has the lowest error, although in Brazil by day only by 0.001 TECU. Random's gain is not stable across seed sets: it wins back 100% in Brazil at night on the fresh seeds (50% on seeds 0–19), and its intervals exclude zero there and in India. So the gap between random and the other two policies is smaller than the table above suggests. Details: [docs/robustness/summary.md](docs/robustness/summary.md) (`scripts/robustness_check.py`), which also runs the model at every hour of the day and the app across its settings, without errors.
+- Best on average is not safest in the bad cases. Over 40 seeds, the worst 20% of seeds (CVaR at 20%) on the Brazil storm night lose 0.21 TECU with greedy (single worst seed +0.57) against 0.11 with farthest point and 0.15 with random; in India greedy and farthest point are similar (+0.05 and +0.06) and random is worst (+0.12). Refitting every kernel with 10 optimizer restarts instead of 2 (seeds 0–9) finds the same optimum in all 30 fits and leaves every benchmark number unchanged; in 4 of those 10 India fits the east–west length scale sits at its 2000 km upper bound. Details: [docs/robustness/summary.md](docs/robustness/summary.md).
 - Reproduced on a second machine: a fresh Linux runner (GitHub Actions, `.github/workflows/clean-clone.yml`) downloaded the data from the mirror, matched the checksums, passed all tests and reran the full benchmark. All 1920 runs match this run to within 1e-6 TECU, with the same 10,800 site picks and an identical table above ([run 49116692663](https://github.com/sashreek-satapathy/ionosphere-blindspot/actions/runs/49116692663); `scripts/compare_runs.py`).
 - One storm day, three snapshots, two regions; each new receiver is assumed to see every cell within 536 km.
 
@@ -291,6 +292,9 @@ We are all tech leads: everyone codes and reviews. Science is led by Sashreek an
 - Madrigal GNSS TEC product: https://www.haystack.mit.edu/geospace/geospace-projects/using-gnss-to-measure-ionospheric-tec
 - Brazilian GNSS network RBMC (IBGE): https://www.ibge.gov.br/en/geosciences/geodetic-positioning/geodetic-networks/20079-brazilian-network-for-continuous-monitoring-gnss-systems.html
 - Geomagnetic indices (Kp, Ap, F10.7): GFZ Potsdam, https://kp.gfz.de/
+
+**Evaluation**
+- Rockafellar, R. T. and Uryasev, S. (2000), "Optimization of conditional value-at-risk", *Journal of Risk* 2(3): the worst-20%-of-seeds measure (CVaR) in docs/robustness/.
 
 **Software**
 - IGRF magnetic field via `ppigrf`; numpy, h5py, scipy, scikit-learn, matplotlib, plotly, streamlit.
