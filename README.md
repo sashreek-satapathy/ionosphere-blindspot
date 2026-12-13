@@ -387,10 +387,9 @@ We are all tech leads: everyone codes and reviews. Science is led by Sashreek an
 
 ## AI tools used
 
-_Still to complete: the rules ask every team to list each AI tool used and what it was used for._
-
 | Tool | Used for |
 |---|---|
+| Claude (Anthropic), via Claude Code | Wrote and ran most of the code, checks and documentation under the team's direction (data checks, benchmark, robustness and validation checks, app features, README), and managed the repository (issues, merges, CI). |
 | GitHub Copilot | UI polish of the app (#56) and the README sections on motivation, related work and scope (#57). |
 
 ## Pre-existing code declaration
