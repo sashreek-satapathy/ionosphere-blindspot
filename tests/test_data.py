@@ -1,9 +1,10 @@
 
 import h5py
 import numpy as np
+import pandas as pd
 import pytest
 
-from src import data
+import data
 
 
 def test_check_datasets_reports_missing_files(tmp_path, monkeypatch):
@@ -50,22 +51,25 @@ def test_create_tec_observations_uses_canonical_schema(
                 [[20.0, 21.0], [22.0, 23.0]],
             ],
         )
+        params.create_dataset("dtec", data=np.zeros((2, 2, 2)))
 
     observations = data.create_tec_observations()
 
     assert list(observations.columns) == data.OBSERVATION_COLUMNS
     assert len(observations) == 8
 
-    assert observations["observable"].eq("TEC").all()
+    assert observations["observable"].eq("vtec").all()
     assert observations["source"].eq(filepath.name).all()
     assert observations["quality_flag"].eq(0).all()
+    assert isinstance(observations["timestamp"].dtype, pd.DatetimeTZDtype)
+    assert str(observations["timestamp"].dt.tz) == "UTC"
 
     assert observations["station_id"].iloc[0] == "grid_0_0"
-    assert observations["station_id"].iloc[2] == "grid_0_1"
+    assert observations["station_id"].iloc[2] == "grid_1_0"
 
     np.testing.assert_allclose(
         observations["value"].to_numpy(),
-        [10, 11, 12, 13, 20, 21, 22, 23],
+        [10, 12, 20, 22, 11, 13, 21, 23],
     )
 
 
@@ -91,11 +95,13 @@ def test_tec_observations_flag_invalid_coordinates(
                 [[20.0]],
             ],
         )
+        params.create_dataset("dtec", data=np.zeros((2, 1, 1)))
 
     observations = data.create_tec_observations()
 
     assert len(observations) == 2
     assert observations["quality_flag"].tolist() == [0, 1]
+    assert observations["observable"].eq("vtec").all()
 
 
 def test_tec_observations_reject_unexpected_array_shape(
@@ -114,14 +120,19 @@ def test_tec_observations_reject_unexpected_array_shape(
 
         params = group.create_group("2D Parameters")
         params.create_dataset("tec", data=np.ones((2, 1, 3)))
+        params.create_dataset("dtec", data=np.zeros((2, 1, 3)))
 
-    with pytest.raises(ValueError, match="Unexpected TEC array shape"):
+    with pytest.raises(
+        ValueError, match="Unexpected TEC or dtec array shape"
+    ):
         data.create_tec_observations()
 
 
 @pytest.mark.parametrize("chunk_size", [0, -1])
 def test_load_roti_rejects_invalid_chunk_size(chunk_size):
-    with pytest.raises(ValueError, match="positive integer"):
+    with pytest.raises(
+        ValueError, match="chunk_size must be a positive integer"
+    ):
         data.load_roti(chunk_size=chunk_size)
 
 
@@ -137,13 +148,14 @@ def test_create_observations_preserves_roti_quality_flags(
         ("gdlat", "f8"),
         ("glon", "f8"),
         ("roti", "f8"),
+        ("gps_site", "S4"),
     ])
 
     records = np.array([
-        (1000, 10.0, 20.0, 0.01),
-        (1300, 95.0, 20.0, 0.01),
-        (1600, 10.0, 20.0, 0.20),
-        (1900, 10.0, 20.0, 0.02),
+        (1000, 10.0, 20.0, 0.01, b"ABCD"),
+        (1300, 95.0, 20.0, 0.01, b"EFGH"),
+        (1600, 10.0, 20.0, 0.20, b"IJKL"),
+        (1900, 10.0, 20.0, 0.02, b"MNOP"),
     ], dtype=dtype)
 
     with h5py.File(filepath, "w") as file:
@@ -154,7 +166,7 @@ def test_create_observations_preserves_roti_quality_flags(
     assert list(observations.columns) == data.OBSERVATION_COLUMNS
     assert len(observations) == 4
 
-    assert observations["observable"].eq("ROTI").all()
+    assert observations["observable"].eq("roti").all()
     assert observations["source"].eq(filepath.name).all()
 
     np.testing.assert_allclose(
@@ -163,7 +175,10 @@ def test_create_observations_preserves_roti_quality_flags(
     )
 
     assert observations["quality_flag"].tolist() == [0, 1, 8, 0]
-    assert observations["station_id"].isna().all()
+    assert observations["station_id"].tolist() == [
+        "ABCD", "EFGH", "IJKL", "MNOP"
+    ]
+    assert str(observations["timestamp"].dt.tz) == "UTC"
 
 
 def test_load_sites(tmp_path, monkeypatch):
@@ -172,13 +187,14 @@ def test_load_sites(tmp_path, monkeypatch):
     filepath = tmp_path / data.REQUIRED_DATASETS[1]
 
     dtype = np.dtype([
+        ("gps_site", "S4"),
         ("gdlatr", "f8"),
         ("gdlonr", "f8"),
     ])
 
     records = np.array([
-        (10.0, 200.0),
-        (-15.0, 35.0),
+        (b"ABCD", 10.0, 200.0),
+        (b"EFGH", -15.0, 35.0),
     ], dtype=dtype)
 
     with h5py.File(filepath, "w") as file:
@@ -187,8 +203,11 @@ def test_load_sites(tmp_path, monkeypatch):
     sites = data.load_sites()
 
     assert len(sites) == 2
-    assert list(sites.columns) == ["latitude", "longitude"]
+    assert list(sites.columns) == ["station_id", "lat", "lon"]
 
-    assert sites.iloc[0]["latitude"] == 10.0
-    assert sites.iloc[0]["longitude"] == -160.0
-    assert sites.iloc[1]["longitude"] == 35.0
+    assert sites.iloc[0]["station_id"] == "ABCD"
+    assert sites.iloc[0]["lat"] == 10.0
+    assert sites.iloc[0]["lon"] == -160.0
+
+    assert sites.iloc[1]["station_id"] == "EFGH"
+    assert sites.iloc[1]["lon"] == 35.0

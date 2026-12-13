@@ -1,11 +1,4 @@
-"""Data layer (#13, #14): Madrigal files to the canonical observations table.
 
-One sample end to end: create_observations("Brazil", step=0) returns gridded VTEC at that 5-minute step
-and the ROTI rows from the same 5 minutes, for the region plus a 5 deg margin, with the columns
-station_id, lat, lon, timestamp (UTC), observable ("vtec" or "roti"), value, quality_flag, source.
-Rows that fail QA stay in with a nonzero quality_flag (bits below); models keep quality_flag == 0.
-Run python data.py to check the files and load one sample.
-"""
 from pathlib import Path
 import warnings
 
@@ -26,8 +19,6 @@ REQUIRED_DATASETS = [
     "site_20240511.002.h5",
     "roti_132_2024.h5",
 ]
-
-TEC_STEP_SECONDS = 300  # Madrigal TEC maps and ROTI rows are both stamped every 5 minutes
 
 OBSERVATION_COLUMNS = [
     "station_id",
@@ -506,62 +497,13 @@ def load_sites():
     )
 
 
-def _first_row_at_or_after(dataset, unix_time):
-    """Binary search on ut1_unix. The Madrigal ROTI table is written in time order."""
-    lo, hi = 0, dataset.shape[0]
-    while lo < hi:
-        mid = (lo + hi) // 2
-        if float(dataset[mid]["ut1_unix"]) < unix_time:
-            lo = mid + 1
-        else:
-            hi = mid
-    return lo
-
-
-def load_roti(
-    region=None,
-    start_time=None,
-    end_time=None,
-    pad_deg=5,
-    chunk_size=2_000_000,
-):
-    """Load ROTI measurements in chunks into canonical observations.
-
-    region: keep rows inside the region's box plus pad_deg (None keeps every row).
-    start_time, end_time: UTC bounds, start_time <= t < end_time. With either bound only the
-    rows in that window are read, found by binary search because the table is sorted by
-    time. With neither, the whole file is read: 22.5 million rows, several GB in pandas.
-    Values: the file states TECU/s; they are multiplied by 60 to give TECU/min.
-    """
+def load_roti(chunk_size=2_000_000):
+    """Load ROTI measurements in chunks into canonical observations."""
     if not isinstance(chunk_size, int) or isinstance(chunk_size, bool):
         raise TypeError("chunk_size must be a positive integer.")
 
     if chunk_size <= 0:
         raise ValueError("chunk_size must be a positive integer.")
-
-    box = None
-
-    if region is not None:
-        from mapviz import BOXES
-
-        if region not in BOXES:
-            raise ValueError(
-                f"Unknown region {region!r}. Choose from {list(BOXES)}."
-            )
-
-        (lat_min, lat_max), (lon_min, lon_max) = BOXES[region]
-        box = (
-            lat_min - pad_deg,
-            lat_max + pad_deg,
-            lon_min - pad_deg,
-            lon_max + pad_deg,
-        )
-
-    start = None if start_time is None else pd.to_datetime(start_time, utc=True)
-    end = None if end_time is None else pd.to_datetime(end_time, utc=True)
-
-    if start is not None and end is not None and start > end:
-        raise ValueError("start_time must not be after end_time.")
 
     filepath = _dataset_path(REQUIRED_DATASETS[2])
     chunks = []
@@ -576,15 +518,15 @@ def load_roti(
 
         dataset = file[key]
 
-        fields = [
+        required_fields = {
             "ut1_unix",
             "gdlat",
             "glon",
             "roti",
             "gps_site",
-        ]
+        }
         available_fields = set(dataset.dtype.names or ())
-        missing_fields = set(fields) - available_fields
+        missing_fields = required_fields - available_fields
 
         if missing_fields:
             raise KeyError(
@@ -592,46 +534,22 @@ def load_roti(
                 f"{sorted(missing_fields)}"
             )
 
-        first, last = 0, dataset.shape[0]
+        fields = [
+            "ut1_unix",
+            "gdlat",
+            "glon",
+            "roti",
+            "gps_site",
+        ]
 
-        if start is not None:
-            first = _first_row_at_or_after(dataset, start.timestamp())
-
-        if end is not None:
-            last = _first_row_at_or_after(dataset, end.timestamp())
-
-        for chunk_start in range(first, last, chunk_size):
+        for start in range(0, dataset.shape[0], chunk_size):
             chunk = dataset.fields(fields)[
-                chunk_start:min(chunk_start + chunk_size, last)
+                start:start + chunk_size
             ]
 
             timestamp = np.asarray(chunk["ut1_unix"], dtype=float)
             latitude = np.asarray(chunk["gdlat"], dtype=float)
             longitude = normalize_longitude(chunk["glon"])
-
-            keep = np.ones(len(chunk), dtype=bool)
-
-            if start is not None:
-                keep &= timestamp >= start.timestamp()
-
-            if end is not None:
-                keep &= timestamp < end.timestamp()
-
-            if box is not None:
-                keep &= (
-                    (latitude >= box[0])
-                    & (latitude <= box[1])
-                    & (longitude >= box[2])
-                    & (longitude <= box[3])
-                )
-
-            if not keep.any():
-                continue
-
-            chunk = chunk[keep]
-            timestamp = timestamp[keep]
-            latitude = latitude[keep]
-            longitude = longitude[keep]
 
             # Source ROTI units: TECU/s.
             # Canonical output units: TECU/min.
@@ -678,38 +596,46 @@ def load_roti(
     return pd.concat(chunks, ignore_index=True)
 
 
-def create_observations(region, step, pad_deg=5):
-    """One 5-minute sample in the canonical schema (#13): gridded VTEC at `step` and the
-    ROTI rows from the same 5 minutes, both for the region plus pad_deg.
+def load_tec():
+    """Load the complete TEC grid, timestamps, TEC and uncertainty.
 
-    VTEC rows that fail QA (#17: dtec above 5 TECU, or more than 25 TECU from the median of
-    at least three of the 3x3 neighbours) keep a nonzero quality_flag.
+    This full-array reader is retained for compatibility. For
+    memory-efficient regional or snapshot loading, use
+    create_tec_observations().
     """
-    tec = create_tec_observations(region, pad_deg=pad_deg, step=step)
+    filepath = _dataset_path(REQUIRED_DATASETS[0])
 
-    if tec.empty:
-        return tec
+    required = [
+        "Data/Array Layout/gdlat",
+        "Data/Array Layout/glon",
+        "Data/Array Layout/timestamps",
+        "Data/Array Layout/2D Parameters/tec",
+        "Data/Array Layout/2D Parameters/dtec",
+    ]
 
-    start = tec["timestamp"].iloc[0]
-    roti = load_roti(
-        region,
-        start_time=start,
-        end_time=start + pd.Timedelta(seconds=TEC_STEP_SECONDS),
-        pad_deg=pad_deg,
-    )
+    with h5py.File(filepath, "r") as file:
+        missing = [key for key in required if key not in file]
 
-    if roti.empty:
-        return tec
+        if missing:
+            raise KeyError(
+                f"Missing HDF5 datasets in {filepath.name}: {missing}"
+            )
 
-    return pd.concat([tec, roti], ignore_index=True)
+        group = file["Data/Array Layout"]
+
+        latitude = group["gdlat"][:]
+        longitude = group["glon"][:]
+        timestamps = group["timestamps"][:]
+        tec = group["2D Parameters/tec"][:]
+        dtec = group["2D Parameters/dtec"][:]
+
+    return latitude, longitude, timestamps, tec, dtec
+
+
+def create_observations():
+    """Create canonical ROTI observations."""
+    return load_roti()
 
 
 if __name__ == "__main__":
-    _, missing = check_datasets()
-
-    if not missing:
-        sample = create_observations("Brazil", step=0)
-        good = sample[sample["quality_flag"] == 0]
-        print("\nSample: Brazil plus 5 deg, 11 May 2024 00:00 UTC")
-        print(sample.groupby("observable").size().rename("rows").to_frame()
-              .join(good.groupby("observable").size().rename("pass QA")).to_string())
+    check_datasets()

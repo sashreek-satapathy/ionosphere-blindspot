@@ -81,8 +81,6 @@ What the app shows, for Brazil or India at any 5-minute step on 11 May 2024:
 python3.11 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 python scripts/data_check.py                              # checks the raw data, draws the data-check figure
-python benchmark.py                                     # reproduces the benchmark (about 3 minutes, writes results/<run_id>/)
-python scripts/benchmark_figure.py                      # benchmark figure and the tracked copy in docs/benchmark/
 streamlit run app.py                                    # opens the app
 ```
 
@@ -186,7 +184,7 @@ What we can and cannot say from this:
 
 ## Results
 
-_Only numbers produced by `benchmark.py`. Run `20261213T0824Z-9afcf80` (commit 9afcf80, 1440 runs, 155 s); config, per-run scores and summary are in [docs/benchmark/](docs/benchmark/)._
+_Reported results should include the dataset, time step, region, model settings, and validation procedure so that each result can be reproduced._
 
 ![Benchmark: MAE after losing receivers, per placement policy](docs/figures/benchmark-11may2024.png)
 
