@@ -27,6 +27,7 @@ DAY0 = pd.Timestamp("2024-05-11", tz="UTC")
 BLOCK_DEG = 4             # the data-loss test hides whole 4 x 4 deg blocks, as in the uncertainty check (#24)
 REACH_DEG = 10            # existing receivers count if they are within 10 deg of the box
 RANDOM_SEEDS = range(20)  # the method spec asks for at least 20 seeds for the random baseline
+VIEW = placement.VIEW_KM  # a new receiver sees every cell within 536 km (30 deg cutoff, 350 km shell)
 POLICY_NAMES = {"none": "No new receivers", "random": "Random", "farthest_point": "Farthest point",
                 "greedy_variance": "Greedy (uncertainty)"}
 INK, MUTED, BLUE, GREY = mapviz.INK, mapviz.MUTED, mapviz.BLUE, "#b3b3b3"
@@ -132,7 +133,7 @@ def policy_scores(region: str, step: int, share: float, seed: int, k: int) -> pd
         vals = []
         for sd in (RANDOM_SEEDS if name == "random" else [seed]):
             picks = placement.select_sites(name, candidates(region), existing[["lat", "lon"]], k, sd, model=sc["model"])
-            red = post.reducible_std(post.cell_index(picks["lat"], picks["lon"]) if len(picks) else ())
+            red = post.after_receivers(picks["lat"], picks["lon"])
             vals.append(float(red.mean()))
         rows.append(dict(policy=name, mean=np.mean(vals), sd=np.std(vals) if len(vals) > 1 else np.nan, runs=len(vals)))
     return pd.DataFrame(rows)
@@ -203,7 +204,7 @@ lat, lon = snap["lat"], snap["lon"]
 existing = receivers_in_reach(sites, region)
 picks = suggest(policy, region, k, int(seed), model, existing)
 idx = post.cell_index(picks["lat"], picks["lon"]) if len(picks) else ()
-before, after = post.reducible_std(), post.reducible_std(idx)
+before, after = post.reducible_std(), post.after_receivers(picks["lat"], picks["lon"])
 inside = mapviz.in_box(sites, mapviz.BOXES[region])
 
 tab_map, tab_bench, tab_data = st.tabs(["Map", "Benchmark", "Data & limits"])
@@ -220,8 +221,9 @@ with tab_map:
                    "receivers cannot reduce it.")
     c4.metric(f"With {k} new receivers", f"{after.mean():.1f} TECU",
               delta=f"{100 * (after.mean() / before.mean() - 1):.1f}%", delta_color="inverse",
-              help=f"{policy_name(policy)} placement. Each new receiver is treated as one more measurement at its "
-                   "cell; the Gaussian process gives the new uncertainty without refitting.")
+              help=f"{policy_name(policy)} placement. Each new receiver measures every 1° cell within {VIEW:.0f} km "
+                   "(30° elevation cutoff at the 350 km shell); the Gaussian process gives the new uncertainty "
+                   "without refitting.")
 
     values = {"Estimate": ds["mean"].values, "Uncertainty": after if show_after else before,
               "Coverage": cov.astype(float), "Blind-spot score": ds["blindspot"].values}[layer]
@@ -229,13 +231,14 @@ with tab_map:
     lons, lats = equator(region)
     fig = mapviz.layer_map(sites, region, lat, lon, values, layer, geojson=geojson(region),
                            equator_lon=lons, equator_lat=lats, zmax=zmax, suggested=picks,
-                           hidden=sc["hidden"] if share else None, show_receivers=show_rx)
+                           hidden=sc["hidden"] if share else None, show_receivers=show_rx, view_km=VIEW)
     st.plotly_chart(fig, width="stretch", config={"scrollZoom": False, "displaylogo": False})
     note = mapviz.LAYERS[layer]["about"]
     if layer == "Uncertainty":
         note += (f" Showing it **after** adding the {k} suggested receivers." if show_after else
                  " Tick *Map uncertainty after adding them* in the sidebar to see the drop.")
-    st.caption(f"{note} Stars: suggested new receivers in pick order. Dark dots: receivers. "
+    st.caption(f"{note} Stars: suggested new receivers in pick order; dotted circles: what each one sees "
+               f"({VIEW:.0f} km). Dark dots: receivers. "
                "Dashed orange: magnetic (dip) equator, where the equatorial ionization anomaly is centred.")
 
     if sc["scores"]:
@@ -275,7 +278,8 @@ with tab_bench:
                       showlegend=False)
     st.plotly_chart(bar, width="stretch", config={"displaylogo": False})
     st.caption(f"Lower is better. Random is the mean over {len(RANDOM_SEEDS)} seeds (error bar: ±1 standard deviation "
-               "across seeds). Every policy picks from the same land and island cells. Computed from the Gaussian "
+               f"across seeds). Every policy picks from the same land and island cells. Each new receiver measures every "
+               f"cell within {VIEW:.0f} km. Computed from the Gaussian "
                f"process at {when:%H:%M} UTC" + (f", with {int(100 * share)}% of blocks hidden." if share else "."))
 
     card = pd.DataFrame({
@@ -309,6 +313,9 @@ with tab_data:
     st.markdown(
         "- The uncertainty scorecard is the model's own estimate, not a measured error. Near the magnetic equator "
         "by day the model is over-confident (about 63% of held-out truth inside 1σ instead of 68%).\n"
+        f"- A new receiver is assumed to measure every 1° cell within {VIEW:.0f} km (30° elevation cutoff at 350 km) "
+        "in each 5-minute step. A real receiver sees one pierce point per satellite, so this is optimistic; "
+        "counting only its own cell would be the pessimistic case.\n"
         "- Hidden blocks stand in for lost receivers: the TEC file is a grid, not one record per receiver.\n"
         "- One storm day, two regions. Results for other days are not tested.\n\n"
         "Full provenance, checksums, method and limitations are in the repository README.")

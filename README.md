@@ -71,7 +71,7 @@
 
 What the app shows, for Brazil or India at any 5-minute step on 11 May 2024:
 - **Map:** four layers from the Gaussian process fitted at that step: VTEC estimate, uncertainty (reducible std), coverage (measured now) and blind-spot score, with receivers, the region box and the dip equator.
-- **New receivers:** numbered stars for each placement policy and budget k (1–10), picked from land and island cells only, and the uncertainty before and after adding them.
+- **New receivers:** numbered stars for each placement policy and budget k (1–10), picked from land and island cells only, with a dotted circle for what each one sees (536 km), and the uncertainty before and after adding them.
 - **Data-loss test:** hides 25–75% of the measured 4° × 4° blocks, refits, and scores the map on the hidden cells (MAE, RMSE, share of truth within 1σ and 2σ).
 - **Benchmark:** uncertainty after adding k receivers for every policy (random over 20 seeds), with a before/after scorecard. The measured-error benchmark (#32) appears there once a run saves `results/<run_id>/metrics.csv`.
 
@@ -178,6 +178,7 @@ What we can and cannot say from this:
 - Uncertainty:
 - Blind-spot score: mean of three parts, equal weights: reducible predictive std (the part above the noise floor) and distance to the nearest receiver, each scaled to 0–1 inside the box, plus the share of the day the cell has no data. Equal weights because no part has a physical reason to dominate; see `scripts/uncertainty_check.py`.
 - Candidate sites: any 1° cell with land (Natural Earth 1:110m) or a listed island; never open ocean (`placement.candidate_cells`, #30).
+- New receiver model: it measures every 1° cell within 536 km, the ground distance to its farthest pierce point at the 350 km shell with a 30° elevation cutoff (`placement.view_radius_km`). Its effect on uncertainty comes from the Gaussian process without refitting (`placement.GridPosterior`).
 - Placement policy:
 - Baselines:
 - Evaluation protocol (splits, seeds, removal levels):
@@ -195,7 +196,7 @@ _Only numbers produced by `run_experiment.py`. Run id and config are listed for 
 - Region- and event-specific; not a global or real-time product.
 - The Gaussian process assumes VTEC is equally smooth everywhere; near the equatorial anomaly its uncertainty is too small (uncertainty check above).
 - Structure smaller than a 1° cell (4.9 TECU on the storm night) cannot be reconstructed or removed by any receiver placement at this resolution.
-- In the app, a new receiver counts as one measurement in its own 1° cell. A real receiver sees ionospheric pierce points several hundred km around it, so the uncertainty drop per new receiver shown there is a lower bound.
+- A new receiver is assumed to measure every 1° cell within 536 km (30° elevation cutoff at the 350 km shell) in every 5-minute step. A real receiver sees one pierce point per visible satellite, so this is optimistic; counting only the receiver's own cell would be the pessimistic case. Cells seen by two new receivers count once.
 
 ## Team
 
