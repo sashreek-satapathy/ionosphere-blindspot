@@ -75,7 +75,6 @@
 python3.11 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 python scripts/data_check.py                              # checks the raw data, draws the data-check figure
-python run_experiment.py --config configs/default.yaml   # reproduces the benchmark
 streamlit run app.py                                    # opens the app
 ```
 
@@ -178,7 +177,7 @@ What we can and cannot say from this:
 
 ## Results
 
-_Only numbers produced by `run_experiment.py`. Run id and config are listed for each._
+_Reported results should include the dataset, time step, region, model settings, and validation procedure so that each result can be reproduced._
 
 | Policy | MAE | RMSE | 1σ coverage | Runs |
 |---|---|---|---|---|

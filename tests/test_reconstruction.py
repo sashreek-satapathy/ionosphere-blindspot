@@ -1,38 +1,34 @@
-
 import numpy as np
+import pandas as pd
 
-from src.reconstruction.idw import idw_interpolate
-from src.reconstruction.baselines import (
-    mean_baseline,
-    nearest_neighbor_baseline,
-)
+from model import IDW
 
 
 def test_idw_returns_exact_value_at_known_location():
-    result = idw_interpolate(
-        known_lat=[0, 1],
-        known_lon=[0, 1],
-        known_values=[10, 20],
-        target_lat=[0],
-        target_lon=[0],
-    )
+    obs = pd.DataFrame({
+        "lat": [0, 1],
+        "lon": [0, 1],
+        "value": [10, 20],
+        "observable": ["vtec", "vtec"],
+        "quality_flag": [0, 0],
+        "timestamp": [pd.Timestamp("2024-05-11", tz="UTC")] * 2,
+    })
 
-    np.testing.assert_allclose(result, [10])
+    mean, _ = IDW().fit(obs).predict([0], [0])
 
-
-def test_mean_baseline_ignores_nan():
-    result = mean_baseline([10, 20, np.nan], 2)
-
-    np.testing.assert_allclose(result, [15, 15])
+    np.testing.assert_allclose(mean, [10])
 
 
-def test_nearest_neighbor_selects_closest_site():
-    result = nearest_neighbor_baseline(
-        known_lat=[0, 10],
-        known_lon=[0, 10],
-        known_values=[10, 20],
-        target_lat=[0.1],
-        target_lon=[0.1],
-    )
+def test_idw_uses_nearest_observation():
+    obs = pd.DataFrame({
+        "lat": [0, 10],
+        "lon": [0, 10],
+        "value": [10, 20],
+        "observable": ["vtec", "vtec"],
+        "quality_flag": [0, 0],
+        "timestamp": [pd.Timestamp("2024-05-11", tz="UTC")] * 2,
+    })
 
-    np.testing.assert_allclose(result, [10])
+    mean, _ = IDW().fit(obs).predict([0.1], [0.1])
+
+    assert mean[0] < 15

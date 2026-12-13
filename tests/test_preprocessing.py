@@ -2,8 +2,8 @@
 import numpy as np
 import pytest
 
-from src import data
-from src.preprocessing import (
+import data
+from preprocessing import (
     clean_array,
     normalize_longitude,
     remove_invalid_coordinates,
