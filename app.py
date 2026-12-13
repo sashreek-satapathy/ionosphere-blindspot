@@ -265,7 +265,8 @@ with tab_map:
     if sc["scores"]:
         s = sc["scores"]
         st.subheader("Data-loss test: how good is the map where data was lost?")
-        d1, d2, d3, d4 = st.columns(4)
+        d1, d2 = st.columns(2)
+        d3, d4 = st.columns(2)
         d1.metric("Lost cells scored", f"{s['n']}",
                   help=f"Cells whose every receiver within {VIEW:.0f} km was removed. Their real values are known, "
                        "so the map can be checked there.")
