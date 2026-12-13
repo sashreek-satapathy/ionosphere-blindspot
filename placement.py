@@ -166,10 +166,11 @@ def greedy_variance_sites(candidates: pd.DataFrame, existing: pd.DataFrame, k: i
                           seed: int = 0, model=None) -> pd.DataFrame:
     """Rank up to k receivers by total variance removed across the box (#28).
 
-    Pass the app's GridPosterior as model. For the holdout benchmark build it
-    from training data only and pass candidate_cells(region, pool=tune[["lat", "lon"]]).
-    Existing observations are already in the posterior. No measured values
-    or randomness are needed to score a new footprint.
+    Pass a GridPosterior as model. benchmark.py builds it from the training cells left after
+    receiver loss and passes the candidate cells that are not final-test cells. Existing
+    observations are already in the posterior. No measured values or randomness are needed
+    to score a new footprint. Each step scores the 60 candidates with the most remaining
+    variance in their uncovered footprint exactly, and takes the best.
     """
     if not isinstance(k, (int, np.integer)) or k < 0:
         raise ValueError("k must be a nonnegative integer")

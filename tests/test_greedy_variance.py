@@ -1,4 +1,4 @@
-"""Issue #28. From the repo root run python -m unittest -v test_greedy_variance."""
+"""Issue #28. From the repo root run: python -m pytest tests/test_greedy_variance.py"""
 import unittest
 
 import numpy as np
