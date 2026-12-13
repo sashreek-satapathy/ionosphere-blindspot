@@ -232,3 +232,5 @@ robustness_check.py parts [4, 5], commit cca0de0, 2026-12-13 14:21 UTC
 done in 6.6 min (parts [4, 5]): 50 model fits, 156 app reruns, 960 fresh-seed runs, 9 restart comparisons; 0 failures. Wrote docs/robustness/
 robustness_check.py parts [0], commit cca0de0, 2026-12-13 14:28 UTC
 done in 0.0 min (parts [0]): 50 model fits, 156 app reruns, 960 fresh-seed runs, 9 restart comparisons; 0 failures. Wrote docs/robustness/
+robustness_check.py parts [0], commit 189a375, 2026-12-13 14:37 UTC
+done in 0.0 min (parts [0]): 50 model fits, 156 app reruns, 960 fresh-seed runs, 9 restart comparisons; 0 failures. Wrote docs/robustness/

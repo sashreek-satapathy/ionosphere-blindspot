@@ -8,6 +8,9 @@ Five checks, each logged to docs/robustness/run.log:
   3. The benchmark on 20 fresh seeds (20-39) that the reported run never used, compared with seeds 0-19.
   4. The worst seeds: the mean of the worst 20% of seeds (CVaR) of each policy's change, not only the average.
   5. Optimizer restarts: every kernel refit with 10 restarts instead of 2 (seeds 0-9); does anything change?
+Checks 4 and 5 follow Satapathy (2026), "When does tail-risk optimization change a quantum gate?" (unpublished
+manuscript): judge a method by its worst outcomes as well as its average, and test whether run-to-run differences
+come from the optimizer's restart budget rather than from the methods compared.
 
 Writes docs/robustness/: model_by_hour.csv, app_sweep.csv, fresh_seeds_runs.csv, fresh_seeds_vs_reported.csv,
 worst_seeds.csv, restarts_kernels.csv, restarts_runs.csv, restarts_vs_reported.csv, summary.md (generated; do not
@@ -378,7 +381,8 @@ def summary(model: pd.DataFrame, app: pd.DataFrame, fresh: pd.DataFrame, fresh_s
 
     name = lambda p: benchmark_figure.NAMES.get(p, p).split(" (")[0]  # noqa: E731
     out += ["## 4. The worst seeds", "",
-            "The tables above report averages over seeds. Here is how bad the bad cases are: the mean of the worst "
+            "The tables above report averages over seeds. Here is how bad the bad cases are (the mean-versus-tail "
+            "question follows Satapathy 2026): the mean of the worst "
             f"{100 * TAIL:.0f}% of seeds (CVaR at {100 * TAIL:.0f}%, Rockafellar and Uryasev 2000) of the seed-paired "
             "change in MAE from adding 5 receivers after 75% were lost. Positive means the new receivers made the map "
             "worse. With 20 seeds the worst 20% is only 4 seeds, so the pooled column (40 seeds, worst 8) is the "
@@ -398,7 +402,9 @@ def summary(model: pd.DataFrame, app: pd.DataFrame, fresh: pd.DataFrame, fresh_s
     dl = pd.concat([(k[f"length_ns_km_{RESTARTS}"] - k["length_ns_km_2"]).abs(),
                     (k[f"length_ew_km_{RESTARTS}"] - k["length_ew_km_2"]).abs()])
     out += ["## 5. Optimizer restarts", "",
-            f"The benchmark learns each kernel with 2 optimizer restarts. Here every case is refit with {RESTARTS} "
+            f"The benchmark learns each kernel with 2 optimizer restarts. Satapathy (2026) found that the restart "
+            f"budget, not the methods compared, drove most run-to-run scatter in a similar comparison. Here every case is "
+            f"refit with {RESTARTS} "
             f"restarts on seeds {restart_seeds.start}–{restart_seeds.stop - 1}, and the benchmark is rerun with those "
             f"kernels (75% removed, k = 5). More restarts found a better optimum (log marginal likelihood up by more "
             f"than 0.01) in **{int(better.sum())} of {len(k)}** fits; the largest gain was {k['lml_gain'].max():.3f}. "

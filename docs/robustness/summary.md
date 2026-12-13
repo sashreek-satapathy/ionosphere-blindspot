@@ -51,7 +51,7 @@ The reported run used seeds 0–19. Here the same benchmark runs on seeds 20–3
 
 ## 4. The worst seeds
 
-The tables above report averages over seeds. Here is how bad the bad cases are: the mean of the worst 20% of seeds (CVaR at 20%, Rockafellar and Uryasev 2000) of the seed-paired change in MAE from adding 5 receivers after 75% were lost. Positive means the new receivers made the map worse. With 20 seeds the worst 20% is only 4 seeds, so the pooled column (40 seeds, worst 8) is the steadier one.
+The tables above report averages over seeds. Here is how bad the bad cases are (the mean-versus-tail question follows Satapathy 2026): the mean of the worst 20% of seeds (CVaR at 20%, Rockafellar and Uryasev 2000) of the seed-paired change in MAE from adding 5 receivers after 75% were lost. Positive means the new receivers made the map worse. With 20 seeds the worst 20% is only 4 seeds, so the pooled column (40 seeds, worst 8) is the steadier one.
 
 | case | policy | average change (seeds 0–39) | worst 20%, seeds 0–19 | worst 20%, seeds 20–39 | worst 20%, pooled | single worst seed | seeds made worse |
 |---|---|---|---|---|---|---|---|
@@ -68,7 +68,7 @@ The tables above report averages over seeds. Here is how bad the bad cases are: 
 
 ## 5. Optimizer restarts
 
-The benchmark learns each kernel with 2 optimizer restarts. Here every case is refit with 10 restarts on seeds 0–9, and the benchmark is rerun with those kernels (75% removed, k = 5). More restarts found a better optimum (log marginal likelihood up by more than 0.01) in **0 of 30** fits; the largest gain was 0.000. Length scales moved by 0 km at the median and 0 km at most; noise by at most 0.000 TECU.
+The benchmark learns each kernel with 2 optimizer restarts. Satapathy (2026) found that the restart budget, not the methods compared, drove most run-to-run scatter in a similar comparison. Here every case is refit with 10 restarts on seeds 0–9, and the benchmark is rerun with those kernels (75% removed, k = 5). More restarts found a better optimum (log marginal likelihood up by more than 0.01) in **0 of 30** fits; the largest gain was 0.000. Length scales moved by 0 km at the median and 0 km at most; noise by at most 0.000 TECU.
 
 On these training splits (the data the benchmark actually fits) a length scale sits at the 2000 km upper bound in 4 of 10 India 15:30 UTC (night) fits (all east-west), whatever the number of restarts: the bound, not the optimizer, limits them.
 

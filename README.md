@@ -1,13 +1,13 @@
 # IONOSPHERE BLINDSPOT
 
-> Blind Spot Hackathon 2026 · Kickoff phrase: **"After the headlines."**
+> Blind Spot Hackathon 2026 · Kickoff phrase: **"After the headlines."** Build for a problem that left the news but never got solved. Your project has to connect to it.
 > Research prototype — not for navigation, aviation or safety use.
 
 **Event studied: the 10–11 May 2024 geomagnetic superstorm ("Gannon" storm). Main data day: 11 May 2024.** Not December 2024.
 
 **Problem (one sentence):** Low-latitude GNSS coverage is sparse in places where storm-time ionospheric structure matters; this prototype tests, on one real storm day, how to map that uncertainty and compare candidate receiver placements.
 
-**How it connects to the kickoff phrase:** The May 2024 superstorm made headlines when GPS guidance failed on farms mid-planting, then the news moved on with no fix in place. We find the ionospheric blind spots that storm exposed, in real data over Brazil (test bench) and India (application), and show where new receivers would close them.
+**How it connects to the kickoff phrase:** The May 2024 superstorm made headlines when GPS guidance failed on farms mid-planting, then the news moved on with no fix in place. We find the ionospheric blind spots that storm exposed, in real data over Brazil (test bench) and India (application), and show where new receivers would close them. Sources for the storm, the farm failures and what followed are under *References: The headline*.
 
 ## Progress
 
@@ -187,14 +187,14 @@ What we can and cannot say from this:
 
 ## Method
 
-- Reconstruction: Gaussian process regression per 5-minute snapshot (`model.GPR`): Constant × Matérn 3/2 + white noise, separate latitude and longitude length scales bounded at 200–2000 km, inputs in km, trained on the box plus a 5° margin. IDW (power 2) is the baseline (`model.IDW`).
+- Reconstruction: Gaussian process regression (Rasmussen and Williams 2006) per 5-minute snapshot (`model.GPR`): Constant × Matérn 3/2 + white noise, separate latitude and longitude length scales bounded at 200–2000 km, inputs in km, trained on the box plus a 5° margin. IDW (power 2; Shepard 1968) is the baseline (`model.IDW`).
 - Uncertainty: the GPR predictive std; the part above the fitted noise floor (reducible std) is what new receivers can lower.
 - Blind-spot score: mean of three parts, equal weights: reducible predictive std (the part above the noise floor) and distance to the nearest receiver, each scaled to 0–1 inside the box, plus the share of the day the cell has no data. Equal weights because no part has a physical reason to dominate; see `scripts/uncertainty_check.py`.
 - Candidate sites: any 1° cell with land (Natural Earth 1:110m) or a listed island; never open ocean (`placement.candidate_cells`, #30).
-- New receiver model: it measures every 1° cell within 536 km, the ground distance to its farthest pierce point at the 350 km shell with a 30° elevation cutoff (`placement.view_radius_km`). Its effect on uncertainty comes from the Gaussian process without refitting (`placement.GridPosterior`).
-- Placement policies (`placement.POLICIES`): random, farthest point (each pick is the candidate farthest from every receiver and earlier pick), and greedy uncertainty reduction (each pick removes the most total GPR uncertainty across the box, overlapping 536 km footprints counted once; the 60 most promising candidates are scored exactly at each step). All pick from the same land and island cells.
+- New receiver model: it measures every 1° cell within 536 km, the ground distance to its farthest pierce point at the 350 km shell of the Madrigal product (Rideout and Coster 2006) with a 30° elevation cutoff (`placement.view_radius_km`). Its effect on uncertainty comes from the Gaussian process without refitting (`placement.GridPosterior`).
+- Placement policies (`placement.POLICIES`): random, farthest point (each pick is the candidate farthest from every receiver and earlier pick; Gonzalez 1985), and greedy uncertainty reduction (Krause, Singh and Guestrin 2008; each pick removes the most total GPR uncertainty across the box, overlapping 536 km footprints counted once; the 60 most promising candidates are scored exactly at each step). All pick from the same land and island cells.
 - Baselines: no new receivers; random placement over 20 seeds.
-- Evaluation protocol (`benchmark.py`): per case and seed, split the quality-checked cells into training, tuning and final-test 4° blocks (20% each held out, final test drawn first; `splits.py`). Remove 0/25/50/75% of the receivers inside the box (nested); a training cell is lost when every receiver within 536 km of it is removed. Place k = 5 or 10 new receivers per policy on land or island cells that are not final-test cells; each reveals the held-out tuning and lost cells within 536 km. Refit with the kernel learned on the training cells and score MAE, RMSE and 1σ/2σ coverage on the final-test cells, which are never revealed. 3 cases × 4 removal levels × 2 budgets × 20 seeds.
+- Evaluation protocol (`benchmark.py`): per case and seed, split the quality-checked cells into training, tuning and final-test 4° blocks (20% each held out, final test drawn first; spatial blocks as in Roberts et al. 2017; `splits.py`). Remove 0/25/50/75% of the receivers inside the box (nested); a training cell is lost when every receiver within 536 km of it is removed. Place k = 5 or 10 new receivers per policy on land or island cells that are not final-test cells; each reveals the held-out tuning and lost cells within 536 km. Refit with the kernel learned on the training cells and score MAE, RMSE and 1σ/2σ coverage on the final-test cells, which are never revealed. 3 cases × 4 removal levels × 2 budgets × 20 seeds.
 
 ## Results
 
@@ -241,7 +241,7 @@ What this shows, and what it does not:
 - Uncertainty is close to nominal in India (1σ 63–68%, nominal 68%) and conservative in Brazil (1σ 73–83%); 2σ is
   92–96% everywhere (nominal 95%).
 - On 20 fresh seeds (20–39) that the reported run never used, every policy again beats placing nothing at 75% removal with 5 new receivers (all 95% intervals exclude zero), and greedy again has the lowest error, although in Brazil by day only by 0.001 TECU. Random's gain is not stable across seed sets: it wins back 100% in Brazil at night on the fresh seeds (50% on seeds 0–19), and its intervals exclude zero there and in India. So the gap between random and the other two policies is smaller than the table above suggests. Details: [docs/robustness/summary.md](docs/robustness/summary.md) (`scripts/robustness_check.py`), which also runs the model at every hour of the day and the app across its settings, without errors.
-- Best on average is not safest in the bad cases. Over 40 seeds, the worst 20% of seeds (CVaR at 20%) on the Brazil storm night lose 0.21 TECU with greedy (single worst seed +0.57) against 0.11 with farthest point and 0.15 with random; in India greedy and farthest point are similar (+0.05 and +0.06) and random is worst (+0.12). Refitting every kernel with 10 optimizer restarts instead of 2 (seeds 0–9) finds the same optimum in all 30 fits and leaves every benchmark number unchanged; in 4 of those 10 India fits the east–west length scale sits at its 2000 km upper bound. Details: [docs/robustness/summary.md](docs/robustness/summary.md).
+- Best on average is not safest in the bad cases (the mean-versus-tail question and the restart check follow Satapathy 2026). Over 40 seeds, the worst 20% of seeds (CVaR at 20%) on the Brazil storm night lose 0.21 TECU with greedy (single worst seed +0.57) against 0.11 with farthest point and 0.15 with random; in India greedy and farthest point are similar (+0.05 and +0.06) and random is worst (+0.12). Refitting every kernel with 10 optimizer restarts instead of 2 (seeds 0–9) finds the same optimum in all 30 fits and leaves every benchmark number unchanged; in 4 of those 10 India fits the east–west length scale sits at its 2000 km upper bound. Details: [docs/robustness/summary.md](docs/robustness/summary.md).
 - Reproduced on a second machine: a fresh Linux runner (GitHub Actions, `.github/workflows/clean-clone.yml`) downloaded the data from the mirror, matched the checksums, passed all tests and reran the full benchmark. All 1920 runs match this run to within 1e-6 TECU, with the same 10,800 site picks and an identical table above ([run 49116692663](https://github.com/sashreek-satapathy/ionosphere-blindspot/actions/runs/49116692663); `scripts/compare_runs.py`).
 - One storm day, three snapshots, two regions; each new receiver is assumed to see every cell within 536 km.
 
@@ -302,13 +302,31 @@ We are all tech leads: everyone codes and reviews. Science is led by Sashreek an
 - Madrigal GNSS TEC product: https://www.haystack.mit.edu/geospace/geospace-projects/using-gnss-to-measure-ionospheric-tec
 - Brazilian GNSS network RBMC (IBGE): https://www.ibge.gov.br/en/geosciences/geodetic-positioning/geodetic-networks/20079-brazilian-network-for-continuous-monitoring-gnss-systems.html
 - Geomagnetic indices (Kp, Ap, F10.7): GFZ Potsdam, https://kp.gfz.de/
+- Matzka, J., Stolle, C., Yamazaki, Y., Bronkalla, O. and Morschhauser, A. (2021), "The geomagnetic Kp index and derived indices of geomagnetic activity", *Space Weather* 19(5), e2020SW002641. https://doi.org/10.1029/2020SW002641 (the Kp values in the physics check)
+- Rideout, W. and Coster, A. (2006), "Automated GPS processing for global total electron content data", *GPS Solutions* 10, 219–228. https://doi.org/10.1007/s10291-006-0029-5 (the Madrigal TEC product and its 350 km shell)
+- Pi, X., Mannucci, A. J., Lindqwister, U. J. and Ho, C. M. (1997), "Monitoring of global ionospheric irregularities using the worldwide GPS network", *Geophysical Research Letters* 24(18), 2283–2286. https://doi.org/10.1029/97GL02273 (ROTI)
+- IGRF-14, the International Geomagnetic Reference Field (IAGA Working Group V-MOD), coefficients read with `ppigrf`: https://www.ncei.noaa.gov/products/international-geomagnetic-reference-field (dip equator and dip latitude)
+
+**Method**
+- Rasmussen, C. E. and Williams, C. K. I. (2006), *Gaussian Processes for Machine Learning*, MIT Press. http://gaussianprocess.org/gpml/ (Gaussian process regression, Matérn kernel)
+- Shepard, D. (1968), "A two-dimensional interpolation function for irregularly-spaced data", *Proceedings of the 23rd ACM National Conference*, 517–524. https://doi.org/10.1145/800186.810616 (IDW baseline)
+- Gonzalez, T. F. (1985), "Clustering to minimize the maximum intercluster distance", *Theoretical Computer Science* 38, 293–306. https://doi.org/10.1016/0304-3975(85)90224-5 (farthest-point placement)
+- Krause, A., Singh, A. and Guestrin, C. (2008), "Near-optimal sensor placements in Gaussian processes: theory, efficient algorithms and empirical studies", *Journal of Machine Learning Research* 9, 235–284. https://jmlr.org/papers/v9/krause08a.html (greedy uncertainty-reduction placement)
+- Roberts, D. R. et al. (2017), "Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure", *Ecography* 40, 913–929. https://doi.org/10.1111/ecog.02881 (spatial block holdout)
 
 **Evaluation**
-- Rockafellar, R. T. and Uryasev, S. (2000), "Optimization of conditional value-at-risk", *Journal of Risk* 2(3): the worst-20%-of-seeds measure (CVaR) in docs/robustness/.
+- Rockafellar, R. T. and Uryasev, S. (2000), "Optimization of conditional value-at-risk", *Journal of Risk* 2(3), 21–41. https://doi.org/10.21314/JOR.2000.038 (CVaR: the worst-20%-of-seeds measure in docs/robustness/)
+- Satapathy, S. (2026), "When does tail-risk optimization change a quantum gate? An equivalence boundary for mean and CVaR control", unpublished manuscript, 27 September 2026. (Source of two robustness checks in docs/robustness/: judging each placement policy by its worst seeds as well as its average, and testing whether the optimizer's restart budget drives the results.)
 
 **Software**
-- IGRF magnetic field via `ppigrf`; numpy, h5py, scipy, scikit-learn, matplotlib, plotly, streamlit.
-- Natural Earth 1:110m Admin 0 countries, public domain: https://www.naturalearthdata.com/ (read with geopandas and pyogrio for the candidate-cell file only).
+- Harris, C. R. et al. (2020), "Array programming with NumPy", *Nature* 585, 357–362. https://doi.org/10.1038/s41586-020-2649-2
+- Virtanen, P. et al. (2020), "SciPy 1.0: fundamental algorithms for scientific computing in Python", *Nature Methods* 17, 261–272. https://doi.org/10.1038/s41592-019-0686-2
+- Pedregosa, F. et al. (2011), "Scikit-learn: machine learning in Python", *Journal of Machine Learning Research* 12, 2825–2830. https://jmlr.org/papers/v12/pedregosa11a.html (the Gaussian process)
+- McKinney, W. (2010), "Data structures for statistical computing in Python", *Proceedings of the 9th Python in Science Conference*, 56–61. https://doi.org/10.25080/Majora-92bf1922-00a (pandas)
+- Hoyer, S. and Hamman, J. (2017), "xarray: N-D labeled arrays and datasets in Python", *Journal of Open Research Software* 5(1), 10. https://doi.org/10.5334/jors.148
+- Hunter, J. D. (2007), "Matplotlib: a 2D graphics environment", *Computing in Science & Engineering* 9(3), 90–95. https://doi.org/10.1109/MCSE.2007.55
+- h5py https://www.h5py.org · Plotly https://plotly.com/python/ · Streamlit https://streamlit.io · pytest https://docs.pytest.org · ppigrf https://github.com/IAGA-VMOD/ppigrf · gdown (data download in the clean-clone workflow) https://github.com/wkentaro/gdown
+- Natural Earth 1:110m Admin 0 countries, public domain: https://www.naturalearthdata.com/ (read with geopandas, https://geopandas.org, and pyogrio for the candidate-cell file only).
 
 ## AI tools used
 
