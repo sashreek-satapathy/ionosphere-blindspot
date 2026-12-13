@@ -94,3 +94,45 @@ def test_no_add_baseline_selects_nothing():
     cands = pd.DataFrame({"lat": [0.0, 1.0], "lon": [0.0, 1.0]})
     out = placement.select_sites("none", cands, None, k=5, seed=0)
     assert len(out) == 0 and "rank" in out.columns
+
+
+def _small_gpr():
+    from model import GPR
+
+    rng = np.random.default_rng(1)
+    lat, lon = rng.uniform(-10, 10, 150), rng.uniform(-60, -40, 150)
+    obs = pd.DataFrame({"lat": lat, "lon": lon, "value": 20 + 10 * np.sin(lon / 3) * np.cos(lat / 4) + rng.normal(0, 1, 150)})
+    return GPR(lat0=0, n_restarts_optimizer=0).fit(obs), obs
+
+
+def test_grid_posterior_matches_model_and_a_full_refit():
+    from sklearn.gaussian_process import GaussianProcessRegressor
+    from sklearn.gaussian_process.kernels import ConstantKernel, WhiteKernel
+
+    model, obs = _small_gpr()
+    lat, lon = np.arange(-8.0, 9.0), np.arange(-58.0, -41.0)
+    post = placement.GridPosterior(model, lat, lon)
+    LAT, LON = np.meshgrid(lat, lon, indexing="ij")
+    _, std = model.predict(LAT, LON)
+    np.testing.assert_allclose(post.reducible_std(), model.reducible_std(std), rtol=1e-6, atol=1e-6)
+
+    # Adding 3 receivers equals refitting with 3 more points, the kernel held fixed in TECU
+    sites = post.cell_index([0, 5, -7], [-50, -45, -55])
+    after = post.reducible_std(sites)
+    k = model.gp.kernel_
+    s2 = float(np.asarray(model.gp._y_train_std).item()) ** 2
+    tecu = ConstantKernel(k.k1.k1.constant_value * s2, "fixed") * k.k1.k2 + WhiteKernel(k.k2.noise_level * s2, "fixed")
+    X = np.vstack([model.gp.X_train_, model.km_xy(LAT.ravel()[sites], LON.ravel()[sites])])
+    ref = GaussianProcessRegressor(tecu, optimizer=None).fit(X, np.zeros(len(X)))
+    _, ref_std = ref.predict(model.km_xy(LAT, LON), return_std=True)
+    expected = np.sqrt(np.clip(ref_std ** 2 - k.k2.noise_level * s2, 0, None)).reshape(LAT.shape)
+    np.testing.assert_allclose(after, expected, rtol=1e-6, atol=1e-6)
+    assert (after <= post.reducible_std() + 1e-12).all()
+    assert (after.ravel()[sites] < post.reducible_std().ravel()[sites]).all()
+
+
+def test_grid_posterior_rejects_off_grid_sites():
+    model, _ = _small_gpr()
+    post = placement.GridPosterior(model, np.arange(-2.0, 3.0), np.arange(-52.0, -47.0))
+    with pytest.raises(ValueError):
+        post.cell_index([10], [-50])

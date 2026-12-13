@@ -89,6 +89,49 @@ def farthest_point_sites(candidates: pd.DataFrame, existing: pd.DataFrame, k: in
     return _ranked(candidates, order)
 
 
+class GridPosterior:
+    """Model uncertainty on a 1 deg grid, and how much it drops when receivers are added.
+
+    Built once from a fitted model.GPR. A new receiver at a grid cell is treated as one more
+    observation there, with the fitted noise. GP variance does not depend on the measured
+    values, so no refit is needed: the posterior covariance gets a rank-k update. The kernel
+    amplitude is held at its fitted value in TECU. Results are reducible std in TECU (the part
+    above the noise floor), the same quantity as model.GPR.reducible_std.
+    """
+
+    def __init__(self, model, lat, lon):
+        from scipy.linalg import solve_triangular
+
+        gp = model.gp
+        self.lat, self.lon = np.asarray(lat, dtype=float), np.asarray(lon, dtype=float)
+        LAT, LON = np.meshgrid(self.lat, self.lon, indexing="ij")
+        self.shape = LAT.shape
+        grid_km = model.km_xy(LAT, LON)
+        signal = gp.kernel_.k1  # Constant x Matern, without the white noise
+        scale = float(np.asarray(gp._y_train_std).item()) ** 2  # normalised units -> TECU^2
+        v = solve_triangular(gp.L_, signal(gp.X_train_, grid_km), lower=True)
+        self.cov = (signal(grid_km) - v.T @ v) * scale
+        self.noise_var = float(gp.kernel_.k2.noise_level) * scale
+
+    def cell_index(self, lat, lon) -> np.ndarray:
+        """Flat grid index of each (lat, lon) cell centre. Raises if a point is off the grid."""
+        i = np.rint(np.asarray(lat, dtype=float) - self.lat[0]).astype(int)
+        j = np.rint(np.asarray(lon, dtype=float) - self.lon[0]).astype(int)
+        if ((i < 0) | (i >= self.shape[0]) | (j < 0) | (j >= self.shape[1])).any():
+            raise ValueError("site outside the grid")
+        return i * self.shape[1] + j
+
+    def reducible_std(self, idx=()) -> np.ndarray:
+        """Reducible std (TECU) on the grid after adding receivers at flat indices `idx`."""
+        idx = np.asarray(idx, dtype=int).ravel()
+        var = np.diag(self.cov).copy()
+        if idx.size:
+            cross = self.cov[:, idx]
+            gain = np.linalg.solve(self.cov[np.ix_(idx, idx)] + self.noise_var * np.eye(idx.size), cross.T)
+            var -= np.einsum("gs,sg->g", cross, gain)
+        return np.sqrt(np.clip(var, 0.0, None)).reshape(self.shape)
+
+
 def select_sites(policy: str, candidates: pd.DataFrame, existing: pd.DataFrame, k: int,
                  seed: int, model=None) -> pd.DataFrame:
     """One entry point for every policy, so the benchmark treats them all the same.
