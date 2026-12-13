@@ -21,3 +21,6 @@ streamlit==1.68.0
 
 # Tests: python -m pytest
 pytest==9.2.0
+
+# Optional, only to rebuild data/candidate_cells.csv (the file is committed):
+#   pip install geopandas==1.2.1 pyogrio==0.13.0 && python scripts/make_candidate_cells.py

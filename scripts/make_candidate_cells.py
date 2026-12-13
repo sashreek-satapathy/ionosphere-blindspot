@@ -8,7 +8,7 @@ read from the copy bundled with the pyogrio package. Islands too small for 1:110
 hand. Cell labels are treated as centres (lat - 0.5 .. lat + 0.5), as everywhere in this project.
 
 Needs geopandas + pyogrio (not in requirements.txt; only this generator uses them):
-    pip install geopandas pyogrio && python scripts/make_candidate_cells.py
+    pip install geopandas==1.2.1 pyogrio==0.13.0 && python scripts/make_candidate_cells.py
 Writes data/candidate_cells.csv: region, lat, lon, land_fraction, country, island, candidate.
 """
 import os
